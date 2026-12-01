@@ -18,7 +18,7 @@ bunx skills@latest add -y -g firecrawl/cli -s firecrawl -a '*'
 # Common technical documentation
 bunx skills@latest add -y -g upstash/context7 -s find-docs -a '*'
 
-# Architecture and development enhanced
+# Daily development
 bunx skills@latest add -y -g mattpocock/skills -s code-review -s codebase-design -s diagnosing-bugs -s domain-modeling -s grilling -s improve-codebase-architecture -s tdd -a '*'
 
 # Node.js
@@ -32,6 +32,9 @@ bunx skills@latest add -y -g vercel-labs/agent-skills -s vercel-composition-patt
 
 # React doctor
 bunx skills@latest add -y -g millionco/react-doctor -s improve-react -s react-doctor -a '*'
+
+# Modern web
+bunx skills@latest add -y -g GoogleChrome/modern-web-guidance -s modern-web-guidance -a '*'
 
 # Ant Design
 bunx skills@latest add -y -g ant-design/ant-design-cli -s antd -a '*'
