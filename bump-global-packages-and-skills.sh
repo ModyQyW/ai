@@ -24,8 +24,8 @@ bunx skills@latest add -y -g mattpocock/skills -s code-review -s codebase-design
 # Node.js
 bunx skills@latest add -y -g sickn33/antigravity-awesome-skills -s nodejs-best-practices -a '*'
 
-# TypeScript
-bunx skills@latest add -y -g wshobson/agents -s typescript-advanced-types -a '*'
+# Bash & TypeScript
+bunx skills@latest add -y -g wshobson/agents -s bash-defensive-patterns -s typescript-advanced-types -a '*'
 
 # React
 bunx skills@latest add -y -g vercel-labs/agent-skills -s vercel-composition-patterns -s vercel-react-best-practices -a '*'
@@ -33,11 +33,17 @@ bunx skills@latest add -y -g vercel-labs/agent-skills -s vercel-composition-patt
 # React doctor
 bunx skills@latest add -y -g millionco/react-doctor -s improve-react -s react-doctor -a '*'
 
+# Shadcn
+bunx skills@latest add -y -g shadcn-ui/ui -s shadcn -a '*'
+
 # Modern web
 bunx skills@latest add -y -g GoogleChrome/modern-web-guidance -s modern-web-guidance -a '*'
 
 # Ant Design
 bunx skills@latest add -y -g ant-design/ant-design-cli -s antd -a '*'
+
+# Vite & Vitest
+bunx skills@latest add -y -g antfu/skills -s vite -s vitest -a '*'
 
 # Linear
 bunx skills@latest add -y -g schpet/linear-cli -s linear-cli -a '*'
