@@ -4,11 +4,11 @@
 
 > This doc is translated by [Gemini](https://gemini.google.com/).
 
-> Last updated on 2026-11-30; please keep in mind that information may become outdated.
+> Last updated on 2026-12-09; please keep in mind that information may become outdated.
 
 > If you are a beginner, this repository is likely not suitable for you. It is recommended to start your AI journey with [Cherry Studio](https://docs.cherry-ai.com/), [DeepSeek Chat](https://chat.deepseek.com/), and [Yuanbao](https://yuanbao.tencent.com/).
 
-Personal global rules for AI Coding Agents.
+Personal global rules and skills for AI Coding Agents.
 
 ## Background
 
@@ -21,7 +21,7 @@ Your actual situation is very likely different from mine—for example, [egolite
 In terms of both code quality and cost-effectiveness, Opus is the best choice among overseas models, followed by GPT and Gemini. Among domestic models, DeepSeek is the best choice.
 
 > **Never skimp on models!** The highest cost in programming is often rework time, whereas top-tier models waste far, far less time [than lesser ones]!
-> In mainland China, the easiest way to use Opus, GPT, and Gemini is to buy a relay/proxy service. A relay must not dilute/fake models or maliciously intercept requests, as that severely impacts usage. Personally recommended: [aicentos](https://www.google.com/search?q=https://aicentos.com/sign-up%3Faff%3DmgM8), [AiGoCode](https://www.google.com/search?q=https://aigocode.com/invite/7XH6NZZZ), and [CCSub](https://www.google.com/search?q=https://www.ccsub.net/register%3Fref%3DTUM8D23V).
+> In mainland China, the easiest way to use Opus, GPT, and Gemini is to buy a relay/proxy service. A relay must not dilute/fake models or maliciously intercept requests, as that severely impacts usage. Personally recommended: [aicentos](https://aicentos.com/sign-up%3Faff%3DmgM8), [AiGoCode](https://aigocode.com/invite/7XH6NZZZ), and [CCSub](https://www.ccsub.net/register%3Fref%3DTUM8D23V).
 
 ## Tools
 
@@ -95,7 +95,7 @@ For evaluating model capability and intelligence, I recommend referring to [Arti
 
 [AGENTS.md](https://agents.md/) is a universal guide for Coding Agents and can be used for global rule settings.
 
-This repository provides the [AGENTS.md](https://www.google.com/search?q=./AGENTS-md.md) I use myself along with a shell script for syncing it. **Note: you need to install [bun](https://bun.com/) and the latest [Node.js LTS](https://nodejs.org/).**
+This repository provides the [AGENTS.md](./AGENTS-md.md) I use myself along with a shell script for syncing it. **Note: you need to install [bun](https://bun.com/) and the latest [Node.js LTS](https://nodejs.org/).**
 
 ```shell
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/ModyQyW/ai/refs/heads/main/bump-global-agents-md.sh)"
@@ -114,6 +114,33 @@ This repository provides a shell script for setting up the global package tools 
 ```
 
 **Note: after running the command above, you also need to manually install [ponytail](https://github.com/DietrichGebert/ponytail) and [planning-with-files](https://github.com/OthmanAdi/planning-with-files), otherwise some commands will not work.**
+
+## My Skills
+
+The [skills](./skills) folder holds skills I wrote myself. Each one follows the [Agent Skills specification](https://agentskills.io/specification), and the setup script above installs all of them.
+
+| Skill | What it does |
+| --- | --- |
+| [open-pr](./skills/open-pr/SKILL.md) | Opens GitHub PRs from the current branch, linked to the branch's Linear issue — to the default branch and, optionally, the newest test branch. Asks once for your title prefix, GitHub account, test-branch pattern and label, then remembers them in git config. |
+| [repo-docs](./skills/repo-docs/SKILL.md) | Creates or audits README.md, CONTRIBUTING.md and AGENTS.md, plus banner and logo SVGs, for any repo shape. Keeps bilingual pairs in sync. |
+| [dead-code-purge](./skills/dead-code-purge/SKILL.md) | Deletes everything with no live path from a real entry point — code, dependencies, flags, assets, strings — and proves behavior is unchanged after every deletion. |
+| [bugs-to-properties](./skills/bugs-to-properties/SKILL.md) | Mines the repo's fixed bugs and turns each class of bug into a property-based test that fails on the pre-fix code and passes on HEAD. |
+| [invariant-hunt](./skills/invariant-hunt/SKILL.md) | Finds the rules the code relies on but never states, tries to break each one, and proves the high-risk ones with formal tools. Read-only on source. |
+| [perf-100x](./skills/perf-100x/SKILL.md) | Measures how far a system is from its hardware ceiling and proposes 10–100x gains without more resources. Read-only until you approve items. |
+
+To install them on their own — all, or one with `-s <name>`:
+
+```shell
+bunx skills@latest add -y -g ModyQyW/ai -s '*' -a '*'
+bunx skills@latest add -y -g ModyQyW/ai -s open-pr -a '*'
+```
+
+Notes:
+
+- open-pr needs `git`, `bash` and [GitHub CLI](https://cli.github.com/) logged in to the account you configure. It reads the Linear issue with [linear-cli](https://github.com/schpet/linear-cli) when installed.
+- bugs-to-properties and perf-100x point to [diagnosing-bugs](https://github.com/mattpocock/skills) from mattpocock/skills for fixing a single current bug or regression. It is not part of this repo.
+- repo-docs drafts banner and logo looks with [baoyu-image-gen](https://github.com/JimLiu/baoyu-skills) when installed.
+- dead-code-purge is based on [this post by @chenchengpro](https://x.com/chenchengpro/status/2129906800980041948); bugs-to-properties, invariant-hunt and perf-100x are based on [this post by @poteto](https://x.com/poteto/status/2126754224843473374).
 
 ## Common Workflows
 

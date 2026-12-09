@@ -2,11 +2,11 @@
 
 [English](./README.md) | 简体中文
 
-> 最后更新于 2026-11-30，请留意信息是否过期。
+> 最后更新于 2026-12-09，请留意信息是否过期。
 
 > 如果你是一个新手，本仓库大概率不适合你。推荐先从 [Cherry Studio](https://docs.cherry-ai.com/)、[DeepSeek Chat](https://chat.deepseek.com/) 和 [元宝](https://yuanbao.tencent.com/) 开始你的 AI 之旅。
 
-自用的 AI Coding Agent 全局规则。
+自用的 AI Coding Agent 全局规则和 Skills。
 
 ## 背景
 
@@ -101,6 +101,33 @@ OpenCode 纯开源，工程化比较差，很多体验细节打磨不足，只�
 ```
 
 **注意，执行以上命令后，你还需要手动安装 [ponytail](https://github.com/DietrichGebert/ponytail) 和 [planning-with-files](https://github.com/OthmanAdi/planning-with-files)，否则部分命令无法使用。**
+
+## 自用 Skills
+
+[skills](./skills) 目录存放我自己编写的 skills，均遵循 [Agent Skills 规范](https://agentskills.io/specification)，上面的设置脚本会全部安装。
+
+| Skill | 作用 |
+| --- | --- |
+| [open-pr](./skills/open-pr/SKILL.md) | 从当前分支提 GitHub PR，并关联分支上的 Linear issue：提到默认分支，也可以同时提到最新的测试分支。第一次使用时询问标题前缀、GitHub 账号、测试分支模式和标签，之后记在 git config 里复用。 |
+| [repo-docs](./skills/repo-docs/SKILL.md) | 为各种形态的仓库创建或检查 README.md、CONTRIBUTING.md、AGENTS.md，以及 banner 和 logo SVG。保持双语文档同步。 |
+| [dead-code-purge](./skills/dead-code-purge/SKILL.md) | 删除所有无法从真实入口到达的内容（代码、依赖、开关、资源、文案），并在每次删除后证明行为没有变化。 |
+| [bugs-to-properties](./skills/bugs-to-properties/SKILL.md) | 挖掘仓库里修过的 bug，把每一类 bug 变成属性测试：在修复前的代码上失败，在 HEAD 上通过。 |
+| [invariant-hunt](./skills/invariant-hunt/SKILL.md) | 找出代码依赖却从未写明的规则，尝试逐条打破，并用形式化工具证明高风险的规则。不改动源码。 |
+| [perf-100x](./skills/perf-100x/SKILL.md) | 测量系统离硬件极限还有多远，在不增加资源的前提下提出 10–100 倍的提升方案。你批准之前不改动源码。 |
+
+单独安装：全部安装，或用 `-s <name>` 只装一个。
+
+```shell
+bunx skills@latest add -y -g ModyQyW/ai -s '*' -a '*'
+bunx skills@latest add -y -g ModyQyW/ai -s open-pr -a '*'
+```
+
+说明：
+
+- open-pr 需要 `git`、`bash`，以及已登录你所配置账号的 [GitHub CLI](https://cli.github.com/)。已安装 [linear-cli](https://github.com/schpet/linear-cli) 时，会用它读取 Linear issue。
+- bugs-to-properties 和 perf-100x 在修复单个当前 bug 或性能回退时，指向 mattpocock/skills 的 [diagnosing-bugs](https://github.com/mattpocock/skills)。它不属于本仓库。
+- repo-docs 在已安装 [baoyu-image-gen](https://github.com/JimLiu/baoyu-skills) 时，用它起草 banner 和 logo 的视觉草图。
+- dead-code-purge 基于 [@chenchengpro 的这条帖子](https://x.com/chenchengpro/status/2129906800980041948)；bugs-to-properties、invariant-hunt 和 perf-100x 基于 [@poteto 的这条帖子](https://x.com/poteto/status/2126754224843473374)。
 
 ## 常见工作流
 

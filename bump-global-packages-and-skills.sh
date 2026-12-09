@@ -57,6 +57,9 @@ bunx skills@latest add -y -g cli/cli -s gh -a '*'
 # AI Testing
 bunx skills@latest add -y -g citrolabs/ego-lite -s ego-browser -a '*'
 
+# My own skills
+bunx skills@latest add -y -g ModyQyW/ai -s '*' -a '*'
+
 # bunx skills@latest add -y -g cloudflare/skills -s '*' -a '*'
 
 # bunx skills@latest add -y -g coreyhaines31/marketingskills -s '*' -a '*'
