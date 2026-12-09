@@ -1,147 +1,114 @@
 ---
 name: open-pr
-description: Open GitHub pull requests from the current branch, linked to the branch's Linear issue — one to the default branch and, when the repo uses test branches, one to the newest test branch (e.g. test/cycle-12). Pushes and creates by default, derives a reviewer from who edited the changed files, and writes a complete plain-language body. Asks once for the PR title prefix, GitHub account, test-branch pattern and label, then remembers them in git config. Use when the user runs /open-pr or asks to "create a PR", "open a PR", "PR to main", "PR to test", "提 PR", "开个 PR", "提 test PR".
+description: Open GitHub pull requests from the current branch, linked to the branch's Linear issue — one to the default branch and, when the repo uses test branches, one to the newest test branch (e.g. test/cycle-12). Pushes and creates by default, picks a reviewer from who edited the changed files, and writes a complete plain-language body. Asks once for title prefix, GitHub account, test-branch pattern and label, then remembers them in git config. Use when the user runs /open-pr or asks to "create a PR", "open a PR", "PR to main", "PR to test", "提 PR", "开个 PR", "提 test PR".
 compatibility: Requires git, bash and the GitHub CLI (gh) logged in to the configured account.
 ---
 
 # open-pr
 
-Open PR(s) from the current feature branch with `scripts/create-pr.sh` (run it
-from the repo, by its installed path, e.g.
-`~/.claude/skills/open-pr/scripts/create-pr.sh`). It **creates by default** —
-pushes the branch and opens the PRs; `--dry-run` only prints the plan.
+Run `scripts/create-pr.sh` from the repo by its installed path (e.g.
+`~/.claude/skills/open-pr/scripts/create-pr.sh`). It pushes and opens the PRs;
+`--dry-run` only prints the plan. The user asking for a PR is the go-ahead —
+dry-run first only when the target or reviewer is in doubt.
 
-## Settings — ask once, then remember
+## Settings
 
-The driver reads four git config keys (repo-local overrides `--global`). If
-any was never set it prints `CONFIG-NEEDED <keys>` and exits 3. Then ask the
-user for the missing ones in one question round, and whether they apply to
-**all repos** (`--global`) or **this repo only**:
+Four git config keys; repo-local overrides `--global`. If any was never set,
+the driver prints `CONFIG-NEEDED <keys>` and exits 3: ask the user for all
+missing ones in one round, and whether each applies to all repos (`--global`)
+or this repo only. Never guess a value.
 
 | Key | Meaning | Example |
 | --- | --- | --- |
-| `open-pr.githubUser` | GitHub login that opens the PRs and is never picked as reviewer | `octocat` |
-| `open-pr.titlePrefix` | Text before every title; may use `{base}`, `{branch}`, `{issue}` | `[{base}] [{branch}]` |
+| `open-pr.githubUser` | Login that opens the PRs; never picked as reviewer. Must be non-empty | `octocat` |
+| `open-pr.titlePrefix` | Title prefix; may use `{base}`, `{branch}`, `{issue}` | `[{base}] [{branch}]` |
 | `open-pr.testBranch` | Glob of test branches; the highest version-sorted match gets a PR | `test/cycle-*` |
 | `open-pr.prodLabel` | Label for the default-branch PR | `ready-to-release` |
 
-Record each answer, then re-run:
-
 ```bash
 git config --global open-pr.githubUser octocat
-git config --global open-pr.titlePrefix '[{base}]'
-git config open-pr.testBranch 'test/cycle-*'   # this repo only
-git config open-pr.prodLabel ''                # '' = answered "none"
+git config open-pr.testBranch ''   # empty = answered "none"
+git config --get-regexp '^open-pr\.'   # show current values
 ```
-
-An empty value counts as answered ("no prefix", "no test branch", "no
-label"); only `githubUser` must be non-empty. Never guess a value — the user
-picks. To change one later, set it again; `git config --get-regexp '^open-pr\.'`
-shows the current ones.
 
 ## Run
 
-1. Read the change: `git log --oneline <default>..HEAD` and the diff. If the
-   branch carries a Linear issue key (`ray/feat/eng-123` → `ENG-123`), read
-   the issue for intent (the `linear-cli` skill, when installed).
-2. Write the body to a file with the Write tool (see Body), under the issue
-   key so parallel PRs can't clobber it: `/tmp/eng-123/pr-body.md`, or
-   `/tmp/pr-body.md` without a key.
-3. Run the driver — both PRs by default when `testBranch` is set, else the
-   default-branch PR only:
+1. Read `git log --oneline <default>..HEAD` and the diff. If the branch
+   carries a Linear key (`ray/feat/eng-123` → `ENG-123`), read the issue for
+   intent (`linear-cli` skill, when installed).
+2. Write the body with the Write tool to `/tmp/<key>/pr-body.md` (or
+   `/tmp/pr-body.md` without a key) so parallel PRs don't clobber it.
+   Always pass `--body-file`; an inline `--body` corrupts backticks, `$` and
+   quotes. With neither, the body falls back to `--fill`.
+3. Run the driver — both PRs when `testBranch` is set, else the default-branch
+   PR only:
 
 ```bash
-DRIVER=~/.claude/skills/open-pr/scripts/create-pr.sh
-BODY=/tmp/eng-123/pr-body.md
-$DRIVER --desc "feat: add plan selector" --body-file "$BODY"            # default target(s)
-$DRIVER prod --desc "fix: null warehouse crash" --body-file "$BODY"     # default branch only
-$DRIVER test --desc "..." --body-file "$BODY"                           # newest test branch only
-$DRIVER test --base test/cycle-114 --desc "..." --body-file "$BODY"     # a specific test branch
-$DRIVER prod --reviewer octocat --desc "..." --body-file "$BODY"        # force reviewer
-$DRIVER --dry-run                                                       # preview only
+DRIVER=~/.claude/skills/open-pr/scripts/create-pr.sh BODY=/tmp/eng-123/pr-body.md
+$DRIVER --desc "feat: add plan selector" --body-file "$BODY"         # default target(s)
+$DRIVER prod --desc "..." --body-file "$BODY"                        # default branch only
+$DRIVER test --desc "..." --body-file "$BODY"                        # newest test branch only
+$DRIVER test --base test/cycle-114 --desc "..." --body-file "$BODY"  # specific test branch
+$DRIVER prod --reviewer octocat --desc "..." --body-file "$BODY"     # force reviewer
+$DRIVER --dry-run                                                    # preview only
 ```
 
-Prefer `--body-file` over `--body "…"`: a body full of backticks, `$`, quotes
-and `##` gets corrupted as an inline shell argument. Without either, the body
-falls back to `--fill` (commit messages).
-
-4. Report the PR URL(s). If the output has `REVIEWER-NEEDED <url>`, ask the
-   user who should review, then `gh pr edit <url> --add-reviewer <login>`.
-   Never guess a reviewer.
-
-The user asking for a PR is the go-ahead to create it. Use `--dry-run` first
-only when the target or reviewer is in doubt and you want to show the user.
+4. Report the PR URLs. On `REVIEWER-NEEDED <url>`, ask the user who reviews,
+   then `gh pr edit <url> --add-reviewer <login>`. Never guess a reviewer.
 
 ## Title
 
-`<titlePrefix> <type: description>` — with prefix `[{base}] [{branch}]`:
-`[main] [ray/feat/eng-123] feat: add plan selector`.
-
-- `{base}` → target branch, `{branch}` → head branch, `{issue}` → Linear key
-  from the branch (empty brackets are removed when there is none).
-- `--desc` is one conventional-commit subject for the whole PR, in English.
-  Without it the last commit subject is used, so always pass it for a
-  multi-commit PR.
+`<titlePrefix> <type: description>`, e.g.
+`[main] [ray/feat/eng-123] feat: add plan selector`. `{base}` is the target,
+`{branch}` the head, `{issue}` the Linear key (empty brackets are dropped).
+`--desc` is one English conventional-commit subject for the whole PR; without
+it the last commit subject is used, so always pass it for multi-commit PRs.
 
 ## Body
 
-Language: follow the repo's recent merged PRs (`gh pr list --state merged
---limit 5 --json body`) unless the user says otherwise; when they are
-bilingual, write each section in both languages.
-
-Use plain words a non-expert gets on first read — but **completeness beats
-brevity**: cover every meaningful change, why it was made, and what was given
-up. A reviewer should understand the whole PR from the body alone.
+Language follows the repo's recent merged PRs (`gh pr list --state merged
+--limit 5 --json body`) unless the user says otherwise; if they're bilingual,
+write each section in both. Plain words, but completeness beats brevity: a
+reviewer must understand every meaningful change, why, and what was given up
+from the body alone.
 
 ```markdown
 Fixes ENG-123
 
 ## What changed
-<Every meaningful change, one plain-language point each. Group by area if large.>
+<Every meaningful change, one plain point each. Group by area if large.>
 
 ## Why
-<The problem it solves or the goal.>
+<The problem or goal.>
 
 ## Tradeoffs
-<What was given up, alternatives considered, known limits or risks. "None"
-only when there genuinely are none.>
+<What was given up, alternatives, limits, risks. "None" only when true.>
 ```
 
-**Linear link.** Put the magic word + key on the first line: `Fixes ENG-123`
-(or `Closes`/`Resolves`) when merging this PR finishes the issue, `Part of
-ENG-123` (or `Ref`) when it doesn't. Linear also links any PR whose branch
-name contains the key; with several linked PRs, the issue moves only after the
-last one merges. Omit the line when there is no issue.
+First line: `Fixes`/`Closes` ENG-123 when merging finishes the issue,
+`Part of`/`Ref` ENG-123 when it doesn't; omit without an issue. With several
+linked PRs, Linear moves the issue only after the last one merges.
 
-## What the driver does
+## Driver behavior
 
-| Mode | Base | Label | Reviewer |
-| --- | --- | --- | --- |
-| test | `--base`, else highest remote branch matching `testBranch` (`sort -V`, so `cycle-116` beats `cycle-99`) | none | none — CODEOWNERS auto-requests are stripped |
-| prod | `--base` (lone `prod` run only), else `origin/HEAD`, else the repo's default from `gh` | `prodLabel` | `--reviewer`, else derived |
+- **test:** base is `--base`, else the highest remote branch matching
+  `testBranch` (`sort -V`). No label, no reviewer (CODEOWNERS requests are
+  stripped).
+- **prod:** base is `--base` (lone `prod` run only), else `origin/HEAD`, else
+  `gh`'s default. Gets `prodLabel`; reviewer is `--reviewer`, else the most
+  frequent recent author of the first 15 changed files, excluding
+  `githubUser` and bots. Pass `--reviewer` when that pick is wrong.
+- In `both` mode a missing test branch doesn't block the prod PR.
+- Every `gh` call runs as `githubUser` via a process-scoped `GH_TOKEN`; the
+  active account is never switched. The push uses git's own credentials.
 
-- Refuses a dirty tree, a detached HEAD, and running on the default branch or
-  a test branch.
-- Runs every `gh` call as `githubUser` via a process-scoped `GH_TOKEN` from
-  `gh auth token --user`, so it never switches the user's active account, and
-  aborts if that login is missing.
-- Derived reviewer: the most frequent recent GitHub author of the changed
-  files (first 15, path-sorted), excluding `githubUser` and bots. Pass
-  `--reviewer` when the pick is wrong for the change.
-- In `both` mode a missing test branch doesn't block the default-branch PR.
+## Errors
 
-## Troubleshooting
-
-- `CONFIG-NEEDED …` — see Settings.
-- `✗ Working tree not clean` — commit or stash, then retry.
-- `✗ On protected branch` — switch to the feature branch.
-- `✗ gh has no login for '<user>'` — `gh auth login` for that account. The
-  push itself uses git's own credentials (SSH key or credential helper), not
-  `gh`.
-- `✗ test: no remote branch matches …` — the repo has no test branches; run
-  `prod`, pass `--base`, or set `open-pr.testBranch ''` for this repo.
-- `a pull request for branch ... already exists` — push new commits to update
-  it instead of re-running.
-- A TLS or timeout error from `gh pr create` is usually transient — check
-  `gh pr list --head <branch>` before re-running, so you don't open a
-  duplicate.
+- `✗ Working tree not clean` / `✗ On protected branch` — commit or stash, or
+  switch to the feature branch.
+- `✗ gh has no login for '<user>'` — `gh auth login` for that account.
+- `✗ test: no remote branch matches …` — run `prod`, pass `--base`, or set
+  `open-pr.testBranch ''` for this repo.
+- `a pull request for branch ... already exists` — push to update it instead.
+- TLS or timeout from `gh pr create` — check `gh pr list --head <branch>`
+  before re-running to avoid a duplicate.
