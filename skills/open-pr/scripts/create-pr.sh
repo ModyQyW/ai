@@ -6,7 +6,7 @@
 #
 # Settings live in git config (repo-local overrides --global), section `open-pr`:
 #   open-pr.githubUser   GitHub login that opens the PRs (required, non-empty)
-#   open-pr.titlePrefix  text before every title; may use {base} {branch} {issue}; "" = none
+#   open-pr.titlePrefix  text before every title; may use {base} {target} {branch} {issue}; "" = none
 #   open-pr.testBranch   glob of test branches, e.g. test/cycle-*; "" = no test PR
 #   open-pr.prodLabel    label for the default-branch PR; "" = none
 # A key that was never set makes the driver print `CONFIG-NEEDED <keys>` and
@@ -94,9 +94,10 @@ issue="$(printf '%s' "$branch" | grep -oiE '[a-z][a-z0-9]*-[0-9]+' | head -1 | t
 desc="${desc_override:-$(git log -1 --format=%s 2>/dev/null || true)}"
 
 # Fill the prefix placeholders; drop brackets left empty by a missing issue key.
+# Args: <base branch> <target>, where target is "test" for a test PR and the base for a prod PR.
 title_for() {
   local t="$title_prefix"
-  t="${t//\{base\}/$1}"; t="${t//\{branch\}/$branch}"; t="${t//\{issue\}/$issue}"
+  t="${t//\{base\}/$1}"; t="${t//\{target\}/$2}"; t="${t//\{branch\}/$branch}"; t="${t//\{issue\}/$issue}"
   t="$(printf '%s %s' "$t" "$desc" | sed -e 's/\[\]//g' -e 's/  */ /g' -e 's/^ //' -e 's/ $//')"
   printf '%s' "$t"
 }
@@ -158,7 +159,7 @@ open_test() {
   else target=""; fi
   if [ -z "$target" ]; then echo "✗ test: no remote branch matches '${test_pattern:-<unset>}'; pass --base <branch>." >&2; return 1; fi
   warn_if_missing_base "$target"
-  title="$(title_for "$target")"
+  title="$(title_for "$target" test)"
   echo "── TEST PR ──"
   echo "  Base:     $target"
   echo "  Title:    $title"
@@ -175,7 +176,7 @@ open_prod() {
   if [ -n "$base_override" ] && [ "$mode" = "prod" ]; then target="$base_override"; else target="$default_branch"; fi
   warn_if_missing_base "$target"
   reviewer="${reviewer_override:-$(derive_reviewer "$target")}"
-  title="$(title_for "$target")"
+  title="$(title_for "$target" "$target")"
   [ -n "$prod_label" ] && label_args=(--label "$prod_label")
   echo "── PROD PR ──"
   echo "  Base:     $target"

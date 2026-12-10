@@ -21,7 +21,7 @@ or this repo only. Never guess a value.
 | Key | Meaning | Example |
 | --- | --- | --- |
 | `open-pr.githubUser` | Login that opens the PRs; never picked as reviewer. Must be non-empty | `octocat` |
-| `open-pr.titlePrefix` | Title prefix; may use `{base}`, `{branch}`, `{issue}` | `[{base}] [{branch}]` |
+| `open-pr.titlePrefix` | Title prefix; may use `{base}`, `{target}`, `{branch}`, `{issue}` | `[{target}] [{branch}]` |
 | `open-pr.testBranch` | Glob of test branches; the highest version-sorted match gets a PR | `test/cycle-*` |
 | `open-pr.prodLabel` | Label for the default-branch PR | `ready-to-release` |
 
@@ -53,14 +53,19 @@ $DRIVER prod --reviewer octocat --desc "..." --body-file "$BODY"     # force rev
 $DRIVER --dry-run                                                    # preview only
 ```
 
-4. Report the PR URLs. On `REVIEWER-NEEDED <url>`, ask the user who reviews,
+4. Read the driver's full output (don't `tail` it) and report each PR's URL,
+   base and title from its `── TEST PR ──` / `── PROD PR ──` block. On
+   `REVIEWER-NEEDED <url>`, ask the user who reviews,
    then `gh pr edit <url> --add-reviewer <login>`. Never guess a reviewer.
 
 ## Title
 
 `<titlePrefix> <type: description>`, e.g.
-`[main] [ray/feat/eng-123] feat: add plan selector`. `{base}` is the target,
-`{branch}` the head, `{issue}` the Linear key (empty brackets are dropped).
+`[main] [ray/feat/eng-123] feat: add plan selector`. `{base}` is the base
+branch (`main`, `test/cycle-12`), `{target}` is `test` for the test PR and the
+base branch for the prod PR, `{branch}` the head, `{issue}` the Linear key
+(empty brackets are dropped). Don't type a branch name into the prefix: a
+literal `[main]` lands on the test PR too.
 `--desc` is one English conventional-commit subject for the whole PR; without
 it the last commit subject is used, so always pass it for multi-commit PRs.
 
