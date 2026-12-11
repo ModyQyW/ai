@@ -68,6 +68,8 @@ base branch for the prod PR, `{branch}` the head, `{issue}` the Linear key
 literal `[main]` lands on the test PR too.
 `--desc` is one English conventional-commit subject for the whole PR; without
 it the last commit subject is used, so always pass it for multi-commit PRs.
+Leave the issue key out of it: when the prefix already names the issue
+(through `{branch}` or `{issue}`), the driver drops a trailing `(ENG-123)`.
 
 ## Body
 

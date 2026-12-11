@@ -14,7 +14,8 @@
 # counts as answered.
 #
 # Title: <titlePrefix> <type: description>. --desc gives the description;
-# without it, the last commit subject is used.
+# without it, the last commit subject is used. A trailing "(ENG-123)" is dropped
+# when the prefix already names that issue.
 # Body: --body-file wins, then --body, else --fill (commit messages).
 #
 # It CREATES by default (pushes the branch and opens the PRs). --dry-run prints
@@ -96,9 +97,14 @@ desc="${desc_override:-$(git log -1 --format=%s 2>/dev/null || true)}"
 # Fill the prefix placeholders; drop brackets left empty by a missing issue key.
 # Args: <base branch> <target>, where target is "test" for a test PR and the base for a prod PR.
 title_for() {
-  local t="$title_prefix"
+  local t="$title_prefix" d="$desc" repeated_issue="^(.*[^ ]) *\\($issue\\)\$"
   t="${t//\{base\}/$1}"; t="${t//\{target\}/$2}"; t="${t//\{branch\}/$branch}"; t="${t//\{issue\}/$issue}"
-  t="$(printf '%s %s' "$t" "$desc" | sed -e 's/\[\]//g' -e 's/  */ /g' -e 's/^ //' -e 's/ $//')"
+  # Commit subjects often end in "(ENG-123)". When the prefix already names the
+  # issue (through {branch} or {issue}), that ending would say it twice.
+  shopt -s nocasematch
+  if [ -n "$issue" ] && [[ "$t" == *"$issue"* ]] && [[ "$d" =~ $repeated_issue ]]; then d="${BASH_REMATCH[1]}"; fi
+  shopt -u nocasematch
+  t="$(printf '%s %s' "$t" "$d" | sed -e 's/\[\]//g' -e 's/  */ /g' -e 's/^ //' -e 's/ $//')"
   printf '%s' "$t"
 }
 
