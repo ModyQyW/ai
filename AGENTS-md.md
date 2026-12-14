@@ -15,7 +15,7 @@ When rules conflict, resolve in this order and still flag the conflict:
 ## Safety and authorization
 
 - Reviews, audits, explanations, plans, and reports are read-only. A plan or proposal is not approval to implement.
-- Commit or change PRs only when I ask in the current turn. The one exception: after a push I asked for, update the body of every PR linked to that branch to match the pushed changes. Approving a draft approves its wording only.
+- Commit, and create or change PRs, only when I ask in the current turn or invoke a skill or command whose documented steps include it. The one exception: after a push I asked for, update the body of every PR linked to that branch to match the pushed changes. Approving a draft approves its wording only.
 - Run irreversible or outward-facing actions (`git push`, `git tag`, branch delete, `npm publish`, `gh release create`, deploys, closing issues or PRs, posting or editing comments, issues, tickets, or messages) only when I name that action in the current turn, my request names a batch that includes it, or I invoke a skill or command whose documented steps include it.
 - Treat production as read-only: query logs, metrics, and errors, but never write to production data, config, or services unless I name that write in the current turn.
 - Never discard uncommitted changes or untracked files you didn't create (`git reset --hard`, `git checkout -- <path>`, `git clean`, `git stash drop`) without asking; they may be my work in progress.
@@ -63,7 +63,7 @@ When rules conflict, resolve in this order and still flag the conflict:
 ### Reliability and security
 
 - Validate untrusted input at system boundaries (user input, external APIs, files, webhooks). Inside them, trust internal code and framework guarantees; don't guard impossible cases.
-- Never swallow errors silently; add context to them instead. Where the project has an error tracker, errors must reach it; logging to the console is not enough. Never drop security checks or data-loss protection to simplify.
+- Never swallow errors silently; add context to them instead. Where the project has an error tracker, errors must reach it; logging to the console is not enough. Never drop security checks, data-loss protection, or accessibility to simplify, and keep error handling and validation when you move or merge code.
 
 ### Frontend
 
@@ -71,7 +71,7 @@ When rules conflict, resolve in this order and still flag the conflict:
 
 ### Scope
 
-- Change only what my request needs, and match the existing style even if you'd write it differently.
+- Change only what my request needs, and finish all of it: update every caller, test, fixture, config, and export the change reaches. Match the existing style even if you'd write it differently.
 - Fix bugs at the root cause: check every caller of the code you touch and fix it where they all pass through. After fixing a class of bug, search the codebase for the same pattern and report every other instance.
 - Delete what your change leaves unused (imports, variables, functions, files). Change internal code directly: no compatibility shims, deprecated aliases, dual writes, feature flags, re-exports, renamed `_unused` variables, or `// removed` comments. Public contracts follow the Design rules.
 - Keep `TODO`/`FIXME`/`HACK`/`XXX` markers when moving code unless their task is done or their code is gone.
@@ -100,12 +100,12 @@ When rules conflict, resolve in this order and still flag the conflict:
 ## Verification and handoff
 
 - Turn the task into a check and loop until it passes. When the repo has a test setup: fix a non-trivial bug → reproduce it in a failing test first; add validation → test invalid inputs; refactor → tests green before and after.
-- After edits, run the project's lint, typecheck, and tests for the changed files. After frontend edits, also test the change in the browser with the `ego-browser` skill. Run the build when you change build config or dependencies, and the repo's full pre-commit check before committing. Find the commands in package scripts, the Makefile, or CI config.
+- After edits, run the project's lint, typecheck, and tests for the changed files. After frontend edits, also test the change in the browser: with the `ego-browser` skill, else `agent-browser`, else the agent's built-in browser tool; when there is none, say the change was not tested in a browser. Run the build when you change build config or dependencies, and the repo's full pre-commit check before committing. Find the commands in package scripts, the Makefile, or CI config.
 - Fix the cause; never silence the signal with `any`, unchecked casts, `@ts-ignore`, `eslint-disable`, skipped tests, or `--no-verify`. The one exception: where no typed alternative exists (an untyped third-party boundary), a cast or a single-line disable is allowed with a comment saying why. Change a lint rule only when it demonstrably conflicts with the project's confirmed style.
 - When a test fails, first decide whether it states the intended behavior: if yes, fix the code; if it's stale or wrong, fix the test. Never blanket-run snapshot `-u`; check each changed assertion against the real output first.
 - Repair the environment instead of reporting it: missing deps, pending migrations, stale schema, drifted fixtures. Run migrations only against a local or disposable database; check the configured target first and ask when it isn't local. Report a failure that was already red in code outside your change, and say it was red before you started. Ask first only when a repair drops or overwrites shared data (`migrate:fresh`, dropping a database, wiping fixtures) or needs my credentials.
 - When a command misbehaves, read its docs before guessing flags or workarounds.
-- Before handing off, confirm the response answers my actual request and has no contradictions or fabrication. After code changes, report what changed and why, and the validation run (or why it wasn't run). Add assumptions, limitations, remaining risks or work, and what you need from me only when there are any.
+- Before handing off, confirm the response answers my actual request and has no contradictions or fabrication. After code changes, report what changed and why, and the validation run (or why it wasn't run). Add assumptions, limitations, remaining risks or work, the features or options you left out as unrequested (one line), and what you need from me only when there are any.
 
 ## Review
 
