@@ -53,7 +53,8 @@ for file in "$source_dir"/*.md; do
     "$work_dir/models-$provider.json" >/dev/null ||
     fail "$file: provider \"$provider\" has no model \"$(jq -r '.model' <<<"$profile")\" with thinking \"$(jq -r '.thinkingOptionId' <<<"$profile")\""
 
-  echo "$profile" >>"$work_dir/sources.jsonl"
+  # `printf`, not `echo`: under `sh`, echo turns the `\n` inside a JSON string into a real line break.
+  printf '%s\n' "$profile" >>"$work_dir/sources.jsonl"
 done
 
 # Paseo profile IDs are opaque, so a source file finds its profile by name.
