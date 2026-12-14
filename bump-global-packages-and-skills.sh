@@ -9,7 +9,7 @@ bun install -g @schpet/linear-cli@latest
 
 bun install -g sentry@latest
 
-# Remove all skills then reinstall
+# Remove every global skill, also the ones this script does not install, then reinstall
 bunx skills@latest rm -g --all -y
 
 # Search, read and extract website
@@ -54,8 +54,9 @@ bunx skills@latest add -y -g https://cli.sentry.dev -s sentry-cli -a '*'
 # GitHub
 bunx skills@latest add -y -g cli/cli -s gh -a '*'
 
-# AI Testing
+# AI Testing: ego-browser is macOS only, agent-browser is the fallback
 bunx skills@latest add -y -g citrolabs/ego-lite -s ego-browser -a '*'
+# bunx skills@latest add -y -g vercel-labs/agent-browser -s agent-browser -a '*'
 
 # My own skills
 bunx skills@latest add -y -g ModyQyW/ai -s '*' -a '*'

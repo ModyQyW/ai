@@ -2,7 +2,7 @@
 
 [English](./README.md) | 简体中文
 
-> 最后更新于 2026-12-09，请留意信息是否过期。
+> 最后更新于 2026-12-14，请留意信息是否过期。
 
 > 如果你是一个新手，本仓库大概率不适合你。推荐先从 [Cherry Studio](https://docs.cherry-ai.com/)、[DeepSeek Chat](https://chat.deepseek.com/) 和 [元宝](https://yuanbao.tencent.com/) 开始你的 AI 之旅。
 
@@ -60,7 +60,7 @@ OpenCode 纯开源，工程化比较差，很多体验细节打磨不足，只�
    - 最佳模型之一
 2. 👍 Codex + 官方订阅 / 中转
    - 速度中等
-   - 推荐将 GPT 6.2 Sol 作为力，Effort Level 设置为 high，复杂工作可以设置为 xhigh 或 max
+   - 推荐将 GPT 6.2 Sol 作为主力，Effort Level 设置为 high，复杂工作可以设置为 xhigh 或 max
    - 适合 review 计划、架构、代码实现等，经常过度设计和防御性编程，可以用提示词削弱这类行为
    - 最佳模型之一
 3. 👍 Pi / OMP
@@ -100,7 +100,7 @@ OpenCode 纯开源，工程化比较差，很多体验细节打磨不足，只�
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/ModyQyW/ai/refs/heads/main/bump-global-packages-and-skills.sh)"
 ```
 
-**注意，执行以上命令后，你还需要手动安装 [ponytail](https://github.com/DietrichGebert/ponytail) 和 [planning-with-files](https://github.com/OthmanAdi/planning-with-files)，否则部分命令无法使用。**
+> ⚠️ 该脚本会先删除**所有**全局安装的 skill（`skills rm -g --all`），包括脚本里没有列出的，然后再安装脚本列出的 skill。运行之前，请先把你另外安装的 skill 加进你分叉的脚本里。
 
 ## 自用 Skills
 
@@ -108,12 +108,12 @@ OpenCode 纯开源，工程化比较差，很多体验细节打磨不足，只�
 
 | Skill | 作用 |
 | --- | --- |
+| [quality-review](./skills/quality-review/SKILL.md) | 审计整个仓库（或你指定的目录）的当前代码：bug、安全和数据丢失风险、负载问题、缺失的测试、慢路径，以及不该存在的代码。不改动源码，最后给出按优先级排序并编号的报告。 |
 | [open-pr](./skills/open-pr/SKILL.md) | 从当前分支提 GitHub PR，并关联分支上的 Linear issue：提到默认分支，也可以同时提到最新的测试分支。第一次使用时询问标题前缀、GitHub 账号、测试分支模式和标签，之后记在 git config 里复用。 |
 | [repo-docs](./skills/repo-docs/SKILL.md) | 为各种形态的仓库创建或检查 README.md、CONTRIBUTING.md、AGENTS.md，以及 banner 和 logo SVG。保持双语文档同步。 |
 | [dead-code-purge](./skills/dead-code-purge/SKILL.md) | 删除所有无法从真实入口到达的内容（代码、依赖、开关、资源、文案），并在每次删除后证明行为没有变化。 |
-| [bugs-to-properties](./skills/bugs-to-properties/SKILL.md) | 挖掘仓库里修过的 bug，把每一类 bug 变成属性测试：在修复前的代码上失败，在 HEAD 上通过。 |
-| [invariant-hunt](./skills/invariant-hunt/SKILL.md) | 找出代码依赖却从未写明的规则，尝试逐条打破，并用形式化工具证明高风险的规则。不改动源码。 |
 | [perf-100x](./skills/perf-100x/SKILL.md) | 测量系统离硬件极限还有多远，在不增加资源的前提下提出 10–100 倍的提升方案。你批准之前不改动源码。 |
+| [invariant-hunt](./skills/invariant-hunt/SKILL.md) | 找出代码依赖却没写明的规则，逐条尝试打破，并证明风险最高的那些。你批准之前不改动源码。 |
 
 单独安装：全部安装，或用 `-s <name>` 只装一个。
 
@@ -125,81 +125,49 @@ bunx skills@latest add -y -g ModyQyW/ai -s open-pr -a '*'
 说明：
 
 - open-pr 需要 `git`、`bash`，以及已登录你所配置账号的 [GitHub CLI](https://cli.github.com/)。已安装 [linear-cli](https://github.com/schpet/linear-cli) 时，会用它读取 Linear issue。
-- bugs-to-properties 和 perf-100x 在修复单个当前 bug 或性能回退时，指向 mattpocock/skills 的 [diagnosing-bugs](https://github.com/mattpocock/skills)。它不属于本仓库。
+- invariant-hunt 和 perf-100x 在修复单个当前 bug 或性能回退时指向 diagnosing-bugs，quality-review 在审查 diff、分支或 PR 时指向 code-review。两者都来自 [mattpocock/skills](https://github.com/mattpocock/skills)，不属于本仓库。
 - repo-docs 在已安装 [baoyu-image-gen](https://github.com/JimLiu/baoyu-skills) 时，用它起草 banner 和 logo 的视觉草图。
-- dead-code-purge 基于 [@chenchengpro 的这条帖子](https://x.com/chenchengpro/status/2129906800980041948)；bugs-to-properties、invariant-hunt 和 perf-100x 基于 [@poteto 的这条帖子](https://x.com/poteto/status/2126754224843473374)。
+- dead-code-purge 基于 [@chenchengpro 的这条帖子](https://x.com/chenchengpro/status/2129906800980041948)；invariant-hunt 和 perf-100x 基于 [@poteto 的这条帖子](https://x.com/poteto/status/2126754224843473374)。
+- quality-review 是 [ponytail](https://github.com/DietrichGebert/ponytail) 审计和审查 skill 的轻量版，合并成一个针对整个仓库的审计。
 
-## 常见工作流
+## Paseo Agent Profiles
 
-### 规划功能
+我还维护了七个 [Paseo](https://paseo.sh) agent profile，它们组成一个团队。详见 [paseo-agent-profiles.zh-CN.md](./paseo-agent-profiles.zh-CN.md)。
 
-```mermaid
-flowchart TD
-   A[规划功能] --> B(提供 PRD 或需求说明\n运行 /pwf 或 /planning-with-files 或 /plan\nAI 生成相关计划文件)
-   B --> C(运行 /grilling\nAI 审查计划决策分支和细节\n可选)
-   C --> D(人工审查生成的计划)
-   D --> E{计划通过审查？}
-   E -->|通过| F(运行 /plan-start/、/plan-execute、/plan-goal 或 /plan-loop，可选运行 /ego-browser\nAI 实施计划并自行测试功能表现)
-   E -->|不通过| G(提出要求，AI 修改计划)
-   G --> C
-   F --> H(人工测试功能表现)
-   H --> I{功能表现通过测试？}
-   I -->|通过| J(运行 /ponytail-review with subagents\nAI 审查实现)
-   I -->|不通过| K(提出要求，AI 修改并自行测试功能表现)
-   K --> H
-   J --> L(人工审查实现)
-   L --> M{实现通过审查？}
-   M -->|通过| N(提交并推送)
-   M -->|不通过| O(提出要求，AI 修改功能实现并自行测试功能表现)
-   O --> H
-   N --> P[结束]
-```
+## 工作流
 
-### 修复问题
+所有任务都走同一个循环，只有第一步随任务不同：
+
+| 任务 | 起点 |
+| --- | --- |
+| 一个会话能做完的功能 | 提供需求或 PRD，使用 Agent 自带的计划模式 |
+| 修复问题 | 提供问题现象和复现步骤，运行 `/diagnosing-bugs` |
+| 优化架构 | 运行 `/improve-codebase-architecture` |
 
 ```mermaid
 flowchart TD
-   A[修复问题] --> B(提供问题描述和复现步骤\n运行 /diagnosing-bugs)
-   B --> C(人工审查修复计划)
+   A[按上表选择起点] --> B(AI 写出计划后停下)
+   B --> C(可选：运行 /grilling 拷问计划)
    C --> D{计划通过审查？}
-   D -->|通过| E(AI实施计划并自行测试功能表现\n可选运行 /ego-browser)
-   D -->|不通过| F(提出要求，AI 修改计划)
-   F --> C
-   E --> G(人工测试功能表现)
-   G --> H{功能表现通过测试？}
-   H -->|通过| I(运行 /ponytail-review with subagents\nAI 审查实现)
-   H -->|不通过| J(提出要求，AI 修改并自行测试功能表现)
-   J --> G
-   I --> K(人工审查实现)
-   K --> L{实现通过审查？}
-   L -->|通过| M(提交并推送)
-   L -->|不通过| N(提出要求，AI 修改功能实现并自行测试功能表现)
-   N --> G
-   M --> O[结束]
-```
-
-### 优化代码库架构
-
-```mermaid
-flowchart TD
-   A[优化代码库架构] --> B(运行 /improve-codebase-architecture\nAI 生成相关计划文件)
-   B --> C(人工审查生成的计划)
-   C --> D{计划通过审查？}
-   D -->|通过| F(AI实施计划并自行测试功能表现\n可选运行 /ego-browser)
    D -->|不通过| E(提出要求，AI 修改计划)
    E --> C
+   D -->|通过| F(AI 实施计划并自行测试，UI 改动使用 /ego-browser)
    F --> G(人工测试功能表现)
    G --> H{功能表现通过测试？}
-   H -->|通过| I(运行 /ponytail-review with subagents\nAI 审查实现)
-   H -->|不通过| J(提出要求，AI 修改并自行测试功能表现)
-   J --> G
-   I --> K(人工审查实现)
+   H -->|不通过| I(提出要求，AI 修改并重新测试)
+   I --> G
+   H -->|通过| J(运行 /code-review，再让 AI 修复你选中的问题)
+   J --> K(人工审查实现)
    K --> L{实现通过审查？}
-   L -->|通过| M(提交并推送)
-   L -->|不通过| N(提出要求，AI 修改功能实现并自行测试功能表现)
-   N --> G
-   M --> O[结束]
+   L -->|不通过| I
+   L -->|通过| M(提交，然后推送或运行 /open-pr)
+   M --> N[结束]
 ```
+
+- `/code-review` 需要一个起点，比如 `/code-review main`。它对照仓库写明的编码规范和需求文档，检查从该起点以来的改动，只出报告。告诉 AI 要修哪些问题。
+- `/open-pr` 会推送分支并创建 PR。仓库不走 PR 时，直接提交并推送即可。
+
+循环之外，仓库需要对应的审计时，我会运行 `/quality-review`、`/dead-code-purge`、`/perf-100x` 和 `/invariant-hunt`；文档落后时运行 `/repo-docs`。
 
 ### 处理合并
 
@@ -217,10 +185,10 @@ Squash merge feat-xxx into main.
 
 请参考 [Ability to set a default GH CLI user in a repository](https://github.com/cli/cli/discussions/12237)。
 
-### 我不想使用 ponytail-review 审查代码，有其它选择吗？
+### 我不想使用 code-review，有其它选择吗？
 
 - Claude Code 和 Codex 都提供了自带的 Code Review
-- [mattpocock/skills](https://github.com/mattpocock/skills) 提供了 Code Review Skill
+- [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) 提供了 ponytail-review Skill
 - [tw93/Waza](https://github.com/tw93/Waza) 提供了 Check Skill
 
 ### 我不喜欢拼凑的工作流，有其它整套的选择吗？
