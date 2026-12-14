@@ -12,8 +12,8 @@ Root `banner.svg` (1280×320) and `logo.svg` (256×256) unless the user says
 otherwise.
 
 1. Existing assets stay untouched unless the user asks to replace them.
-2. Missing or replaced assets: first confirm style, subject, colors and any
-   text with concrete proposals (AskUserQuestion). Never generate unconfirmed.
+2. Missing or replaced assets: first ask the user to confirm style, subject,
+   colors and any text, with concrete proposals. Never generate unconfirmed.
 3. Hand-write true vector SVG (`<rect>`, `<path>`, gradients, `<text>` in
    `sans-serif`) on the exact `viewBox` (`0 0 1280 320` / `0 0 256 256`).
 4. **baoyu-image-gen** only drafts a look (`--size 1280x320` /

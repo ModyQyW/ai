@@ -1,6 +1,6 @@
 ---
 name: perf-100x
-description: Find a system's true performance ceiling from first principles and propose 10–100x gains in throughput, latency, capacity, startup, memory or cost per unit — without more resources and without losing functionality, correctness, stability or maintainability. Measures first (production metrics, profiles, benchmarks), computes the hardware floor for every hot path, and questions whether each piece of work needs to happen at all. Read-only until the user approves items from an evidence-based proposal; each approved item is proven by a before/after benchmark. Use when the user asks to make something 10x/100x faster, find performance limits or bottlenecks, scale without more hardware, do a first-principles performance review, 性能提升 100 倍, 找性能瓶颈, 性能极限, or runs /perf-100x. Not for one slow regression or a single bug (use diagnosing-bugs).
+description: Measure how far a system is from its hardware ceiling and propose 10–100x gains without more resources or lost behavior. Read-only until the user approves items; each is then proven by a before/after benchmark. Use for 10x/100x speedups, bottlenecks, performance limits, 找性能瓶颈, or /perf-100x. For one slow regression, use diagnosing-bugs.
 metadata:
   source: "https://x.com/poteto/status/2126754224843473374"
 ---
@@ -24,8 +24,8 @@ these says so.
 2. **Measurement:** metric and unit, a realistic workload (production data
    shapes where possible), environment, resource budget, today's number.
 3. **Read-only until Step 6:** no tracked-file edits or commits. Local
-   profiling, benchmarks and prototypes go in `.perf-100x/` (add to
-   `.git/info/exclude`). Production: metrics, logs, traces, `EXPLAIN` only —
+   profiling, benchmarks and prototypes go in `.perf-100x/` (add it to the
+   file `git rev-parse --git-path info/exclude` prints). Production: metrics, logs, traces, `EXPLAIN` only —
    no load tests or writes.
 
 ## Step 1 — Map the work

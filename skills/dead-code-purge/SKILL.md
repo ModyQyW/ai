@@ -1,6 +1,6 @@
 ---
 name: dead-code-purge
-description: Find and delete everything with no live path from a real entry point — dead code, unused dependencies, flags that never change, duplicate helpers, unused config, assets and i18n strings — using whole-program reachability. Records test and output baselines, proves behavior is unchanged after every deletion, aims for a 15%+ cut, and ends with a before/after table plus a keep-list. Use when the user asks to remove dead code, prune unused dependencies, shrink or slim the codebase, delete unused files/exports/assets, 清理死代码, 删除无用代码, 精简代码库, or runs /dead-code-purge. Not for reviewing a single diff or for behavior-changing refactors.
+description: Delete the code, dependencies, flags, config, assets and strings that no real entry point reaches, and prove behavior is unchanged after every deletion. Use to remove dead code, prune dependencies, shrink a codebase, 清理死代码, or /dead-code-purge. For a read-only report, use quality-review.
 metadata:
   source: "https://x.com/chenchengpro/status/2129906800980041948"
 ---
@@ -8,9 +8,8 @@ metadata:
 # dead-code-purge
 
 Delete everything with no live path from a real entry point, prove nothing
-observable changed, and report the cut. **Target: 15%+ of code lines** — but
-proof outranks the target. An unprovable deletion stays; if you end below
-15%, give the number and why.
+observable changed, and report the cut. **Proof outranks size:** a deletion
+you can't prove safe stays, and the cut is whatever the proof allows.
 
 ## Step 0 — Setup
 
@@ -23,7 +22,8 @@ proof outranks the target. An unprovable deletion stays; if you end below
 
 ## Step 1 — Baseline
 
-Save to `.dead-code-purge/` (add to `.git/info/exclude`):
+Save to `.dead-code-purge/` (add it to the file `git rev-parse --git-path
+info/exclude` prints):
 
 - **Tests:** full suite twice, results per test ID. Tests that differ between
   runs are flaky: list and exclude them from comparison.
@@ -44,8 +44,9 @@ List every way code runs, with the file that proves it:
 - `main`/`bin`, manifest `exports`/`main`/scripts, Dockerfile `CMD`,
   Procfile, cron and queue workers, CI jobs, serverless handlers.
 - Framework conventions: routes, controllers, pages, migrations, seeders,
-  commands, listeners, providers, DI containers, plugin registries, stories,
-  test files.
+  commands, listeners, providers, DI containers, plugin registries, stories.
+- Test files, for test helpers and fixtures only: production code reached
+  only from tests is dead.
 - Dynamic loading: string-keyed lookups, computed `import()`/`require`,
   reflection, `getattr`, serializers, templates, config naming classes.
 - Unseen callers: published API, webhooks, other repos, production config, a
@@ -115,8 +116,8 @@ recorded output to make a comparison pass.
 | Build size | 2.41 MB | 1.98 MB | −0.43 MB (−17.8%) |
 ```
 
-1. **Result vs target**, with the line-count method. Below 15%: why (keep-list
-   share and reasons, or little dead code).
+1. **Result**, with the line-count method, and what limited it: little dead
+   code, or the keep-list's share.
 2. **Behavior proof:** test and output diffs vs baseline — identical except
    listed deleted and flaky tests.
 3. **Keep-list:** each look-dead survivor with its reason.

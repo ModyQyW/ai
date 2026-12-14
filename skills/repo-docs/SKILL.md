@@ -1,6 +1,6 @@
 ---
 name: repo-docs
-description: Create or audit a repo's documentation trio — README.md, CONTRIBUTING.md, AGENTS.md — plus banner.svg / logo.svg. All three by default, or just the one the user names. README covers every repo shape — single package, monorepo, VSCode extension, app/site/service, project monorepo — with registry badges and jsDelivr vector assets. Keeps bilingual pairs (README.zh-CN.md) in sync. AGENTS.md follows the agents.md convention — repo root plus one per workspace member or distinct module. Use whenever the user wants to write, create, check, audit, or improve any of these — 写/检查 README、写 CONTRIBUTING、参与贡献文档、写 AGENTS.md、给子包或模块写 AGENTS.md、给项目写文档、document this repo — or wants a repo banner / logo. Not for API-reference sites, docstrings, CHANGELOG, design docs, or following an existing AGENTS.md.
+description: Create or audit a repo's README.md, CONTRIBUTING.md and AGENTS.md, plus banner and logo SVGs, with every fact traced to a file and bilingual pairs kept in sync. Use to write, check or improve these docs, 写 README, 写 AGENTS.md, or /repo-docs. Not for API references, changelogs or design docs.
 ---
 
 # repo-docs
