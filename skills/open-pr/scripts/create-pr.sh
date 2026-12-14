@@ -2,7 +2,7 @@
 # Driver for the open-pr skill: open PR(s) from the current branch.
 #
 #   create-pr.sh [both|test|prod] [--desc <text>] [--body <text>|--body-file <path>]
-#                [--base <branch>] [--reviewer <login>] [--dry-run]
+#                [--base <branch>] [--reviewer <login>] [--no-issue] [--dry-run]
 #
 # Settings live in git config (repo-local overrides --global), section `open-pr`:
 #   open-pr.githubUser   GitHub login that opens the PRs (required, non-empty)
@@ -15,23 +15,25 @@
 #
 # Title: <titlePrefix> <type: description>. --desc gives the description;
 # without it, the last commit subject is used. A trailing "(ENG-123)" is dropped
-# when the prefix already names that issue.
+# when the prefix already names that issue. The issue key is read from the
+# branch name; --no-issue drops it when that match is not an issue (utf-8).
 # Body: --body-file wins, then --body, else --fill (commit messages).
 #
 # It CREATES by default (pushes the branch and opens the PRs). --dry-run prints
 # the plan and stops before pushing or creating anything.
 set -euo pipefail
 
-usage="usage: create-pr.sh [both|test|prod] [--desc <text>] [--body <text>|--body-file <path>] [--base <branch>] [--reviewer <login>] [--dry-run]"
+usage="usage: create-pr.sh [both|test|prod] [--desc <text>] [--body <text>|--body-file <path>] [--base <branch>] [--reviewer <login>] [--no-issue] [--dry-run]"
 
 # --- parse args ---
 mode=""
 case "${1:-}" in both|test|prod) mode="$1"; shift ;; --*|"") ;; *) echo "$usage" >&2; exit 2 ;; esac
-dry=""; base_override=""; reviewer_override=""; desc_override=""; body_override=""; body_file=""
+dry=""; no_issue=""; base_override=""; reviewer_override=""; desc_override=""; body_override=""; body_file=""
 need_value() { case "${2:-}" in ''|--*) echo "✗ $1 needs a value." >&2; exit 2 ;; esac; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) dry=1; shift ;;
+    --no-issue) no_issue=1; shift ;;
     --desc) need_value --desc "${2:-}"; desc_override="$2"; shift 2 ;;
     --body) need_value --body "${2:-}"; body_override="$2"; shift 2 ;;
     --body-file) need_value --body-file "${2:-}"; body_file="$2"; shift 2 ;;
@@ -91,7 +93,8 @@ warn_if_missing_base() {
 }
 
 # Linear issue key from the branch (ray/feat/eng-123 → ENG-123); empty if none.
-issue="$(printf '%s' "$branch" | grep -oiE '[a-z][a-z0-9]*-[0-9]+' | head -1 | tr '[:lower:]' '[:upper:]' || true)"
+issue=""
+[ -n "$no_issue" ] || issue="$(printf '%s' "$branch" | grep -oiE '[a-z][a-z0-9]*-[0-9]+' | head -1 | tr '[:lower:]' '[:upper:]' || true)"
 desc="${desc_override:-$(git log -1 --format=%s 2>/dev/null || true)}"
 
 # Fill the prefix placeholders; drop brackets left empty by a missing issue key.
@@ -133,11 +136,13 @@ derive_reviewer() {
   printf '%s\n' $logins | grep -v '\[bot\]$' | grep -vxF "$gh_user" | sort | uniq -c | sort -rn | awk 'NR==1{print $2}' || true
 }
 
+# `exit`, not `return`: open_test runs under `||`, where `set -e` is off, and a
+# PR opened after a rejected push would show the old remote commits.
 pushed=""
 ensure_pushed() {
   [ -n "$dry" ] && return 0
   [ -n "$pushed" ] && return 0
-  git push origin HEAD --set-upstream >&2
+  git push origin HEAD --set-upstream >&2 || { echo "✗ Push failed; no PR opened." >&2; exit 1; }
   pushed=1
 }
 
@@ -172,7 +177,8 @@ open_test() {
   echo "  Reviewer: none (any CODEOWNERS auto-request is stripped)"
   if [ -n "$dry" ]; then echo "  (dry-run) gh pr create --base $target --head $branch --title '$title' ${body_args[*]}"; return 0; fi
   ensure_pushed
-  url="$(gh pr create --base "$target" --head "$branch" --title "$title" "${body_args[@]}")"
+  # Without a URL, gh would act on the branch's newest PR, which is the prod one.
+  url="$(gh pr create --base "$target" --head "$branch" --title "$title" "${body_args[@]}")" || return 1
   echo "$url"
   strip_reviewers "$url"
 }
@@ -205,5 +211,6 @@ open_prod() {
 case "$mode" in
   test) open_test ;;
   prod) open_prod ;;
-  both) open_test || true; open_prod ;;   # a missing test branch must not block the prod PR
+  # A test PR that can't be opened (no test branch, or it already exists) must not block the prod PR.
+  both) open_test || echo "⚠ Test PR not opened; continuing with the prod PR." >&2; open_prod ;;
 esac

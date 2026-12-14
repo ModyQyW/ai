@@ -1,13 +1,14 @@
 ---
 name: open-pr
-description: Open GitHub pull requests from the current branch, linked to the branch's Linear issue — one to the default branch and, when the repo uses test branches, one to the newest test branch (e.g. test/cycle-12). Pushes and creates by default, picks a reviewer from who edited the changed files, and writes a complete plain-language body. Asks once for title prefix, GitHub account, test-branch pattern and label, then remembers them in git config. Use when the user runs /open-pr or asks to "create a PR", "open a PR", "PR to main", "PR to test", "提 PR", "开个 PR", "提 test PR".
+description: Push the current branch and open its GitHub PRs — to the default branch and, when the repo has test branches, the newest one — with title, body, reviewer and Linear link. Use to create or open a PR, PR to main or test, 提 PR, or /open-pr.
 compatibility: Requires git, bash and the GitHub CLI (gh) logged in to the configured account.
 ---
 
 # open-pr
 
-Run `scripts/create-pr.sh` from the repo by its installed path (e.g.
-`~/.claude/skills/open-pr/scripts/create-pr.sh`). It pushes and opens the PRs;
+Run `scripts/create-pr.sh`, which sits next to this file, from the repo by
+its absolute path (a global install usually puts it at
+`~/.agents/skills/open-pr/scripts/create-pr.sh`). It pushes and opens the PRs;
 `--dry-run` only prints the plan. The user asking for a PR is the go-ahead —
 dry-run first only when the target or reviewer is in doubt.
 
@@ -35,16 +36,18 @@ git config --get-regexp '^open-pr\.'   # show current values
 
 1. Read `git log --oneline <default>..HEAD` and the diff. If the branch
    carries a Linear key (`ray/feat/eng-123` → `ENG-123`), read the issue for
-   intent (`linear-cli` skill, when installed).
-2. Write the body with the Write tool to `/tmp/<key>/pr-body.md` (or
-   `/tmp/pr-body.md` without a key) so parallel PRs don't clobber it.
+   intent (`linear-cli` skill, when installed). The driver takes the first
+   `word-123` in the branch as the key; when that is not an issue
+   (`fix/utf-8-decode` → `UTF-8`), pass `--no-issue`.
+2. Write the body to a file, `/tmp/<key>/pr-body.md` (or `/tmp/pr-body.md`
+   without a key), with your file-writing tool so parallel PRs don't clobber it.
    Always pass `--body-file`; an inline `--body` corrupts backticks, `$` and
    quotes. With neither, the body falls back to `--fill`.
 3. Run the driver — both PRs when `testBranch` is set, else the default-branch
    PR only:
 
 ```bash
-DRIVER=~/.claude/skills/open-pr/scripts/create-pr.sh BODY=/tmp/eng-123/pr-body.md
+DRIVER=~/.agents/skills/open-pr/scripts/create-pr.sh BODY=/tmp/eng-123/pr-body.md
 $DRIVER --desc "feat: add plan selector" --body-file "$BODY"         # default target(s)
 $DRIVER prod --desc "..." --body-file "$BODY"                        # default branch only
 $DRIVER test --desc "..." --body-file "$BODY"                        # newest test branch only
@@ -105,7 +108,9 @@ linked PRs, Linear moves the issue only after the last one merges.
   `gh`'s default. Gets `prodLabel`; reviewer is `--reviewer`, else the most
   frequent recent author of the first 15 changed files, excluding
   `githubUser` and bots. Pass `--reviewer` when that pick is wrong.
-- In `both` mode a missing test branch doesn't block the prod PR.
+- In `both` mode a test PR that can't be opened (no test branch, or it
+  already exists) doesn't block the prod PR. A failed push stops the run
+  before any PR is opened.
 - Every `gh` call runs as `githubUser` via a process-scoped `GH_TOKEN`; the
   active account is never switched. The push uses git's own credentials.
 
@@ -116,6 +121,8 @@ linked PRs, Linear moves the issue only after the last one merges.
 - `✗ gh has no login for '<user>'` — `gh auth login` for that account.
 - `✗ test: no remote branch matches …` — run `prod`, pass `--base`, or set
   `open-pr.testBranch ''` for this repo.
+- `✗ Push failed; no PR opened` — report git's error; never force-push to get
+  past it.
 - `a pull request for branch ... already exists` — push to update it instead.
 - TLS or timeout from `gh pr create` — check `gh pr list --head <branch>`
   before re-running to avoid a duplicate.
