@@ -4,7 +4,7 @@ English | [简体中文](./README.zh-CN.md)
 
 > This doc is translated by [Gemini](https://gemini.google.com/).
 
-> Last updated on 2026-12-14; please keep in mind that information may become outdated.
+> Last updated on 2026-12-15; please keep in mind that information may become outdated.
 
 > If you are a beginner, this repository is likely not suitable for you. It is recommended to start your AI journey with [Cherry Studio](https://docs.cherry-ai.com/), [DeepSeek Chat](https://chat.deepseek.com/), and [Yuanbao](https://yuanbao.tencent.com/).
 
@@ -112,7 +112,8 @@ The [skills](./skills) folder holds skills I wrote myself. Each one follows the 
 | --- | --- |
 | [quality-review](./skills/quality-review/SKILL.md) | Audits the current code of the whole repo, or the folder you name, for bugs, security and data-loss risks, load problems, missing tests, slow paths and code that should not exist. Read-only; ends with a ranked, numbered report. |
 | [open-pr](./skills/open-pr/SKILL.md) | Opens GitHub PRs from the current branch, linked to the branch's Linear issue — to the default branch and, optionally, the newest test branch. Asks once for your title prefix, GitHub account, test-branch pattern and label, then remembers them in git config. |
-| [repo-docs](./skills/repo-docs/SKILL.md) | Creates or audits README.md, CONTRIBUTING.md and AGENTS.md, plus banner and logo SVGs, for any repo shape. Keeps bilingual pairs in sync. |
+| [repo-docs](./skills/repo-docs/SKILL.md) | Creates or audits README.md, CONTRIBUTING.md and AGENTS.md, plus banner and logo SVGs, for any repo shape. Keeps bilingual pairs in sync. Its check script reports broken links, commands that no longer exist and badges copied from another repo. |
+| [agent-docs-prune](./skills/agent-docs-prune/SKILL.md) | Audits agent-facing text — AGENTS.md, skills, rule files — deletes what restates code, and moves what a lint, type, test or hook can enforce into that check. Can then measure by ablation whether the rest helps. Read-only until you approve. |
 | [dead-code-purge](./skills/dead-code-purge/SKILL.md) | Deletes everything with no live path from a real entry point — code, dependencies, flags, assets, strings — and proves behavior is unchanged after every deletion. |
 | [perf-100x](./skills/perf-100x/SKILL.md) | Measures how far a system is from its hardware ceiling and proposes 10–100x gains without more resources. Read-only until you approve items. |
 | [invariant-hunt](./skills/invariant-hunt/SKILL.md) | Finds the unwritten rules the code depends on, tries to break each one, and proves the riskiest. Read-only until you approve. |
@@ -128,8 +129,8 @@ Notes:
 
 - open-pr needs `git`, `bash` and [GitHub CLI](https://cli.github.com/) logged in to the account you configure. It reads the Linear issue with [linear-cli](https://github.com/schpet/linear-cli) when installed.
 - invariant-hunt and perf-100x point to diagnosing-bugs for fixing a single current bug or regression, and quality-review points to code-review for reviewing a diff, branch or PR. Both come from [mattpocock/skills](https://github.com/mattpocock/skills) and are not part of this repo.
-- repo-docs drafts banner and logo looks with [baoyu-image-gen](https://github.com/JimLiu/baoyu-skills) when installed.
-- dead-code-purge is based on [this post by @chenchengpro](https://x.com/chenchengpro/status/2129906800980041948); invariant-hunt and perf-100x are based on [this post by @poteto](https://x.com/poteto/status/2126754224843473374).
+- repo-docs drafts banner and logo looks with [baoyu-image-gen](https://github.com/JimLiu/baoyu-skills) when installed. Its check script needs `git` and Node.js or Bun.
+- dead-code-purge is based on [this post by @chenchengpro](https://x.com/chenchengpro/status/2129906800980041948); invariant-hunt and perf-100x are based on [this post by @poteto](https://x.com/poteto/status/2126754224843473374); agent-docs-prune is based on [another post by @poteto](https://x.com/poteto/status/2128595523787431957).
 - quality-review is a lightweight take on the audit and review skills of [ponytail](https://github.com/DietrichGebert/ponytail), merged into one whole-repo audit.
 
 ## Paseo Agent Profiles
@@ -169,7 +170,7 @@ flowchart TD
 - `/code-review` needs a starting point, such as `/code-review main`. It checks the changes since that point against the repo's written coding standards and the spec, and only reports. Tell the AI which findings to fix.
 - `/open-pr` pushes the branch and opens the PRs. Use a plain commit and push when the repo doesn't use PRs.
 
-Outside the loop, I run `/quality-review`, `/dead-code-purge`, `/perf-100x` and `/invariant-hunt` when a repo needs that audit, and `/repo-docs` when its docs fall behind.
+Outside the loop, I run `/quality-review`, `/dead-code-purge`, `/perf-100x` and `/invariant-hunt` when a repo needs that audit, `/repo-docs` when its docs fall behind, and `/agent-docs-prune` when its agent instructions grow.
 
 ### Handle Merges
 

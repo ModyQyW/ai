@@ -2,7 +2,7 @@
 
 [English](./README.md) | 简体中文
 
-> 最后更新于 2026-12-14，请留意信息是否过期。
+> 最后更新于 2026-12-15，请留意信息是否过期。
 
 > 如果你是一个新手，本仓库大概率不适合你。推荐先从 [Cherry Studio](https://docs.cherry-ai.com/)、[DeepSeek Chat](https://chat.deepseek.com/) 和 [元宝](https://yuanbao.tencent.com/) 开始你的 AI 之旅。
 
@@ -110,7 +110,8 @@ OpenCode 纯开源，工程化比较差，很多体验细节打磨不足，只�
 | --- | --- |
 | [quality-review](./skills/quality-review/SKILL.md) | 审计整个仓库（或你指定的目录）的当前代码：bug、安全和数据丢失风险、负载问题、缺失的测试、慢路径，以及不该存在的代码。不改动源码，最后给出按优先级排序并编号的报告。 |
 | [open-pr](./skills/open-pr/SKILL.md) | 从当前分支提 GitHub PR，并关联分支上的 Linear issue：提到默认分支，也可以同时提到最新的测试分支。第一次使用时询问标题前缀、GitHub 账号、测试分支模式和标签，之后记在 git config 里复用。 |
-| [repo-docs](./skills/repo-docs/SKILL.md) | 为各种形态的仓库创建或检查 README.md、CONTRIBUTING.md、AGENTS.md，以及 banner 和 logo SVG。保持双语文档同步。 |
+| [repo-docs](./skills/repo-docs/SKILL.md) | 为各种形态的仓库创建或检查 README.md、CONTRIBUTING.md、AGENTS.md，以及 banner 和 logo SVG。保持双语文档同步。自带的检查脚本会报告失效链接、已不存在的命令和从别的仓库复制来的徽章。 |
+| [agent-docs-prune](./skills/agent-docs-prune/SKILL.md) | 审计面向 agent 的文字——AGENTS.md、skills、规则文件——删掉重复代码的内容，把 lint、类型、测试或 hook 能约束的规则移进对应检查。之后可以用消融实验衡量剩下的文字是否有用。经你批准前只读。 |
 | [dead-code-purge](./skills/dead-code-purge/SKILL.md) | 删除所有无法从真实入口到达的内容（代码、依赖、开关、资源、文案），并在每次删除后证明行为没有变化。 |
 | [perf-100x](./skills/perf-100x/SKILL.md) | 测量系统离硬件极限还有多远，在不增加资源的前提下提出 10–100 倍的提升方案。你批准之前不改动源码。 |
 | [invariant-hunt](./skills/invariant-hunt/SKILL.md) | 找出代码依赖却没写明的规则，逐条尝试打破，并证明风险最高的那些。你批准之前不改动源码。 |
@@ -126,8 +127,8 @@ bunx skills@latest add -y -g ModyQyW/ai -s open-pr -a '*'
 
 - open-pr 需要 `git`、`bash`，以及已登录你所配置账号的 [GitHub CLI](https://cli.github.com/)。已安装 [linear-cli](https://github.com/schpet/linear-cli) 时，会用它读取 Linear issue。
 - invariant-hunt 和 perf-100x 在修复单个当前 bug 或性能回退时指向 diagnosing-bugs，quality-review 在审查 diff、分支或 PR 时指向 code-review。两者都来自 [mattpocock/skills](https://github.com/mattpocock/skills)，不属于本仓库。
-- repo-docs 在已安装 [baoyu-image-gen](https://github.com/JimLiu/baoyu-skills) 时，用它起草 banner 和 logo 的视觉草图。
-- dead-code-purge 基于 [@chenchengpro 的这条帖子](https://x.com/chenchengpro/status/2129906800980041948)；invariant-hunt 和 perf-100x 基于 [@poteto 的这条帖子](https://x.com/poteto/status/2126754224843473374)。
+- repo-docs 在已安装 [baoyu-image-gen](https://github.com/JimLiu/baoyu-skills) 时，用它起草 banner 和 logo 的视觉草图。它的检查脚本需要 `git` 以及 Node.js 或 Bun。
+- dead-code-purge 基于 [@chenchengpro 的这条帖子](https://x.com/chenchengpro/status/2129906800980041948)；invariant-hunt 和 perf-100x 基于 [@poteto 的这条帖子](https://x.com/poteto/status/2126754224843473374)；agent-docs-prune 基于 [@poteto 的另一条帖子](https://x.com/poteto/status/2128595523787431957)。
 - quality-review 是 [ponytail](https://github.com/DietrichGebert/ponytail) 审计和审查 skill 的轻量版，合并成一个针对整个仓库的审计。
 
 ## Paseo Agent Profiles
@@ -167,7 +168,7 @@ flowchart TD
 - `/code-review` 需要一个起点，比如 `/code-review main`。它对照仓库写明的编码规范和需求文档，检查从该起点以来的改动，只出报告。告诉 AI 要修哪些问题。
 - `/open-pr` 会推送分支并创建 PR。仓库不走 PR 时，直接提交并推送即可。
 
-循环之外，仓库需要对应的审计时，我会运行 `/quality-review`、`/dead-code-purge`、`/perf-100x` 和 `/invariant-hunt`；文档落后时运行 `/repo-docs`。
+循环之外，仓库需要对应的审计时，我会运行 `/quality-review`、`/dead-code-purge`、`/perf-100x` 和 `/invariant-hunt`；文档落后时运行 `/repo-docs`；agent 指令膨胀时运行 `/agent-docs-prune`。
 
 ### 处理合并
 

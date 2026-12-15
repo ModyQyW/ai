@@ -36,12 +36,13 @@ Headings follow the repo's language (Chinese shown):
 
 ## Check
 
-1. Every command exists in the manifest.
-2. Versions match the pin files.
-3. The tree matches the repo.
-4. CI claims match `.github/workflows`.
-5. Branch and commit conventions match `git log`.
-6. Links resolve (Conventional Commits, CODE_OF_CONDUCT, Issues slug).
-7. README's `参与贡献` section exists exactly when this file does, with a
-   correct link.
-8. Language matches the repo's docs.
+The check script covers commands, local links and README linking this file.
+By hand:
+
+1. Versions match the pin files.
+2. The tree matches the repo.
+3. CI claims match `.github/workflows`.
+4. Branch and commit conventions match `git log`.
+5. External links resolve (Conventional Commits, CODE_OF_CONDUCT, Issues
+   slug).
+6. Language matches the repo's docs.

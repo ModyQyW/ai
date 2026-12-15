@@ -16,7 +16,5 @@ https://vsmarketplacebadges.dev/version-short/uni-helper.uni-app-schemas-vscode.
 Not `colorA`/`colorB` — `vsmarketplacebadges.dev` ignores them. Row 2 keeps
 plain `blue`.
 
-## Check
-
-- A row-1 badge without `labelColor=005947&color=eee`.
-- `colorA`/`colorB` on any badge.
+The check script reports a row-1 badge without these colors and any
+`colorA`/`colorB`.
