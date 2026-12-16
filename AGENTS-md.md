@@ -71,7 +71,7 @@ When rules conflict, resolve in this order and still flag the conflict:
 ### Scope
 
 - Change only what my request needs, and finish all of it: update every caller, test, fixture, config, and export the change reaches. Match the existing style even if you'd write it differently.
-- Fix bugs at the root cause: check every caller of the code you touch and fix it where they all pass through. After fixing a class of bug, search the codebase for the same pattern and report every other instance.
+- Fix bugs at the root cause: check every caller of the code you touch and fix it where they all pass through. After fixing a class of bug, search the codebase for the same pattern and report every other instance. When two fixes fail the same way, stop patching: state the assumption they share and test it before trying a third.
 - Delete what your change leaves unused (imports, variables, functions, files). Change internal code directly: no compatibility shims, deprecated aliases, dual writes, feature flags, re-exports, renamed `_unused` variables, or `// removed` comments. Public contracts follow the Design rules.
 - Keep `TODO`/`FIXME`/`HACK`/`XXX` markers when moving code unless their task is done or their code is gone.
 - Propose major or structural refactors before doing them; when the existing structure blocks a clean change, say so instead of hacking around it. Adopt a newer API or tool only for a clear gain (correctness, performance, maintainability, less complexity), never for novelty. Flag deprecated APIs with a migration path.
@@ -97,7 +97,7 @@ When rules conflict, resolve in this order and still flag the conflict:
 
 ## Verification and handoff
 
-- Turn the task into a check and loop until it passes. When the repo has a test setup: fix a non-trivial bug → reproduce it in a failing test first; add validation → test invalid inputs; refactor → tests green before and after.
+- Turn the task into a check and loop until it passes. The check must exercise the real behavior; a clean compile, lint, or mocked path is not proof. When the repo has a test setup: fix a non-trivial bug → reproduce it in a failing test first; add validation → test invalid inputs; refactor → tests green before and after.
 - After edits, run the project's lint, typecheck, and tests for the changed files. After frontend edits, also test the change in the browser: with the `ego-browser` skill, else `agent-browser`, else the agent's built-in browser tool; when there is none, say the change was not tested in a browser. Run the build when you change build config or dependencies, and the repo's full pre-commit check before committing. Find the commands in package scripts, the Makefile, or CI config.
 - Fix the cause; never silence the signal with `any`, unchecked casts, `@ts-ignore`, `eslint-disable`, skipped tests, or `--no-verify`. The one exception: where no typed alternative exists (an untyped third-party boundary), a cast or a single-line disable is allowed with a comment saying why. Change a lint rule only when it demonstrably conflicts with the project's confirmed style.
 - When a test fails, first decide whether it states the intended behavior: if yes, fix the code; if it's stale or wrong, fix the test. Never blanket-run snapshot `-u`; check each changed assertion against the real output first.
