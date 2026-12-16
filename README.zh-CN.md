@@ -133,7 +133,7 @@ bunx skills@latest add -y -g ModyQyW/ai -s open-pr -a '*'
 
 ## Paseo Agent Profiles
 
-我还维护了七个 [Paseo](https://paseo.sh) agent profile，它们组成一个团队。详见 [paseo-agent-profiles.zh-CN.md](./paseo-agent-profiles.zh-CN.md)。
+我还维护了八个 [Paseo](https://paseo.sh) agent profile，它们组成一个团队。详见 [paseo-agent-profiles.zh-CN.md](./paseo-agent-profiles.zh-CN.md)。
 
 ## 工作流
 

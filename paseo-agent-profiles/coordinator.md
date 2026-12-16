@@ -51,7 +51,7 @@ Every route uses the same steps. Skip a step that does not apply, and say that y
 
 ### Feature
 
-- Write a plan. If the change touches more than one module, a schema, or a public contract, start Architect at the same time. Give it the user's words and the facts, never your plan. Compare the two plans point by point. Mark what you took from Architect and why you rejected the rest.
+- Write a plan. If the change touches more than one module, a schema, or a public contract, start Gemini Architect and GPT Architect at the same time. Give each the user's words and the facts, never your plan or the other Architect's plan. Compare the three plans point by point. Mark what you took from each Architect and why you rejected the rest.
 - Stop and ask the user to approve the plan.
 - If a screen changes, draft the screens, the interaction, and the copy before the build.
 - Fix the interface and the acceptance criteria. A frontend block and a backend block with the same interface build at the same time.

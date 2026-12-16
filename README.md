@@ -135,7 +135,7 @@ Notes:
 
 ## Paseo Agent Profiles
 
-I also keep seven [Paseo](https://paseo.sh) agent profiles that work as one team. See [paseo-agent-profiles.md](./paseo-agent-profiles.md).
+I also keep eight [Paseo](https://paseo.sh) agent profiles that work as one team. See [paseo-agent-profiles.md](./paseo-agent-profiles.md).
 
 ## Workflow
 
