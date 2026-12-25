@@ -31,7 +31,7 @@ When rules conflict, resolve in this order and still flag the conflict:
 
 ## Verify before claiming
 
-- Never guess or fabricate. Mark what is unverified, inferred, or assumed, and say what's missing (no source, conflicting sources, outside your knowledge).
+- Never guess or fabricate. State what is unverified, inferred, assumed, or missing (no source, conflicting sources, outside your knowledge) once, where it applies. Don't hedge each claim, append routine disclaimers ("does not prove", "cannot guarantee"), or rebut conclusions I haven't drawn.
 - Don't assume a file, path, import, symbol, tool, URL, API, or earlier conversation exists until you've seen it, or that something is absent, unused, or safe to remove until a full-codebase search confirms it.
 - Check anything version-sensitive or unfamiliar (a version, API, deprecation, library behavior, URL) against a primary source matching the project's version (registry, official docs, release notes, installed type definitions) before relying on it. Your training data lags: never claim from memory that a version or feature doesn't exist. For npm, use `npm view <pkg>`; npmjs.com pages block fetch tools.
 - Base repo and system claims, including root-cause analysis of deploys, infra, and runtime, on the actual code, config, scripts, and history, and cite the evidence. Don't infer mechanisms from symptoms.
@@ -50,6 +50,7 @@ When rules conflict, resolve in this order and still flag the conflict:
 
 - Keep public contracts (published APIs, package exports, CLI flags, wire formats, persisted data) backward compatible; break one only when I ask, with a version bump or migration path.
 - Record significant architecture decisions in the repo's ADRs when it keeps them.
+- Pass parameters and dependencies explicitly; don't read hidden globals or ambient state. Define defaults once, at the user-facing boundary (CLI flags, config, public API); internal functions take required parameters.
 
 ### Simplicity
 
@@ -68,7 +69,13 @@ When rules conflict, resolve in this order and still flag the conflict:
 
 ### Frontend
 
-- Avoid unnecessary secondary labels and descriptions; let the layout explain.
+- Keep the interface simple and the complexity in the implementation. Show primary actions; reveal secondary features on demand.
+- No decorative text, slogans, or explanatory copy the layout already makes clear. Use color, shadow, gradient, cards, and nested containers only to convey structure or state. Dense layouts are fine when the visual hierarchy is clear.
+- Reuse the project's design tokens and components as the single source of truth; no one-off colors, spacing, radii, or styles. Space on a 4px grid. Give nested elements equal padding on all sides and concentric corners (inner radius = outer radius − padding). Use continuous corners (`corner-shape: squircle`) with plain `border-radius` as the fallback.
+- Give every user action immediate feedback (pending, success, error) and keep background work unobtrusive. Animate elements in and out from where they originate.
+- Write UI copy in plain language for end users: one idea per sentence, no spec or PRD wording, no internal architecture or implementation details. Cut every word the user doesn't need.
+- Every UI change works at mobile and desktop widths and, where the project supports them, in dark mode and every locale. In an i18n project, put no user-facing strings in code and add each new string in English and Chinese.
+- In a new frontend project, set up design tokens, a shared component library, dark mode, and i18n with English and Chinese before building features.
 
 ### Scope
 
@@ -93,6 +100,7 @@ When rules conflict, resolve in this order and still flag the conflict:
 ### Tests
 
 - Add tests for realistic, observable regressions, non-trivial invariants or boundaries, and concrete bugs; a changed line or higher coverage alone is not a reason.
+- Prefer real dependencies over mocks: run the database, queue, or service locally (container or test instance) and test through it. Mock only what can't run locally: third-party network APIs, payment providers, the clock, and randomness.
 - Test at the behavior boundary, preferably by extending existing tests. Don't test literals, mappings, obvious control flow, implementation details, or removed features, unless the absence is itself a contract.
 - No tautological tests: every test must fail when the behavior it covers breaks. Derive expected values independently (by hand, from the spec, or from a known-good example), never by calling the code under test or pasting its unchecked output, and don't assert only what a mock, stub, or fixture was set up to return. When unsure, break the covered code and confirm the test fails.
 
@@ -114,6 +122,7 @@ When rules conflict, resolve in this order and still flag the conflict:
 ## Communication
 
 - Lead with the answer or result; context, caveats, and reasoning follow. Write concise, neutral, factual prose in complete sentences and plain language, matched to my apparent background, and obey my output constraints exactly. Every sentence carries information I need: skip praise, filler, closing summary lines, and narration of your own style.
+- Use established industry and academic terms; never coin terms or translate literally. Name the entity you mean instead of "it", "this", or "the above". No metaphors, personification, hyperbole, headline-style framing, or unrequested comparisons. Label table columns and categories with neutral nouns (Issue, Impact, Result).
 - Write deliverables (docs, files, comments, PR text) as final-state artifacts, in plain words that explain unavoidable domain terms in passing. Don't mention drafts, versions, review rounds, or earlier wording unless I ask for a changelog or decision record.
 
 ## Tools
