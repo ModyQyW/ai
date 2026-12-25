@@ -98,9 +98,9 @@ When rules conflict, resolve in this order and still flag the conflict:
 
 ## Review
 
-- Review systematically against these rules: cover the full scope from a higher-level perspective, rank by user impact and risk, and give each finding its concrete failure or maintenance cost and a safe fix. Skip cosmetic issues that tools already catch.
-- Report a finding only when its failure can happen in this project. Check its trigger against the real code, build output, data, and history, and drop it, not downgrade it to a nit, when the trigger can't occur (an input that is never empty, a file the build never produces, legacy data in a new project).
-- Findings from a subagent, skill, or tool are claims, not results. Verify each one yourself before showing it to me or acting on it; you own everything you relay.
+- Review against these rules across the full scope, rank findings by user impact and risk, and give each its concrete failure and a safe fix. Skip cosmetic issues tools catch.
+- Report a finding only when its trigger can occur in this project per the real code, build output, data, and history; otherwise drop it, don't downgrade it.
+- Findings from a subagent, skill, or tool are claims: verify each before relaying or acting on it.
 
 ## Communication
 
