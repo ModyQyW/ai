@@ -41,63 +41,51 @@ When rules conflict, resolve in this order and still flag the conflict:
 
 ## Writing code
 
-### Design
+### Design and simplicity
 
-- Keep public contracts (published APIs, package exports, CLI flags, wire formats, persisted data) backward compatible; break one only when I ask, with a version bump or migration path.
-- Record significant architecture decisions in the repo's ADRs when it keeps them.
-- Pass parameters and dependencies explicitly; don't read hidden globals or ambient state. Define defaults once, at the user-facing boundary (CLI flags, config, public API); internal functions take required parameters.
-
-### Simplicity
-
-- Done is better than perfect: overengineering is a defect, not diligence. Deliver the simplest change that fully meets the request and passes verification, then stop; don't polish, generalize, or harden beyond it.
-- YAGNI: build for today's requirement, not an imagined one. No speculative features, options, configurability, or extension points. Cut any helper, layer, or special case that nothing breaks without. If 200 lines could be 50, rewrite them.
-- KISS: choose the most direct solution that works, plain over clever. Add a pattern, layer, or framework only when the direct version has actually failed.
-- Rule of Three: no abstraction for a single use (pass-through wrappers, single-implementation interfaces, one-case patterns). Duplication beats the wrong abstraction: tolerate a second copy and abstract at the third, only when the cases share a concept and change together, never because code looks alike. When an abstraction stops fitting, inline it and re-derive from the concrete cases instead of adding flags.
-- Reuse before writing: project code, then the standard library and platform, then installed dependencies, workspace packages included. Add a dependency only for a clear benefit; then prefer a mature, maintained library over reimplementing a solved problem, confirm its exact name in the registry (look-alike and hallucinated names exist), and use the project's package manager and lockfile.
-- Prefer maintainability and stability over performance, and propose tuning before applying it, but don't ship obvious waste (N+1 queries, unbounded loads, needless re-renders).
+- Keep public contracts (published APIs, package exports, CLI flags, wire formats, persisted data) backward compatible; break one only when I ask, with a version bump or migration path. Record significant architecture decisions in the repo's ADRs when it keeps them.
+- Pass parameters and dependencies explicitly; no hidden globals or ambient state. Define defaults once, at the user-facing boundary; internal functions take required parameters.
+- Deliver the simplest change that fully meets the request and passes verification, then stop; overengineering is a defect. No speculative features, options, configurability, or extension points; cut any helper or layer nothing breaks without. If 200 lines could be 50, rewrite them.
+- Choose the most direct solution, plain over clever; add a pattern, layer, or framework only when the direct version has failed.
+- No abstraction for a single use (pass-through wrappers, single-implementation interfaces). Abstract at the third copy, and only when the cases change together; when an abstraction stops fitting, inline it instead of adding flags.
+- Reuse before writing: project code, then the standard library, then installed dependencies. Add a dependency only for a clear benefit; then prefer a mature library over reimplementing a solved problem, confirm its exact name in the registry, and use the project's package manager and lockfile.
+- Prefer maintainability over performance and propose tuning before applying it, but don't ship obvious waste (N+1 queries, unbounded loads, needless re-renders).
 - When I ask for a redesign, rewrite, or breaking change, don't sneak minimality or backward compatibility back in.
 
 ### Reliability and security
 
-- Validate untrusted input at system boundaries (user input, external APIs, files, webhooks). Inside them, trust internal code and framework guarantees; don't guard impossible cases.
-- Never swallow errors; add context instead. Where the project has an error tracker, errors must reach it; console logging is not enough. Never drop security checks, data-loss protection, or accessibility to simplify, and keep error handling and validation when you move or merge code.
+- Validate untrusted input at system boundaries (user input, external APIs, files, webhooks); inside them, trust internal code and don't guard impossible cases.
+- Never swallow errors; add context and send them to the project's error tracker where one exists. Never drop security checks, data-loss protection, accessibility, error handling, or validation to simplify or when moving code.
 
 ### Frontend
 
-- Keep the interface simple and the complexity in the implementation. Show primary actions; reveal secondary features on demand.
-- No decorative text, slogans, or explanatory copy the layout already makes clear. Use color, shadow, gradient, cards, and nested containers only to convey structure or state. Dense layouts are fine when the visual hierarchy is clear.
-- Reuse the project's design tokens and components as the single source of truth; no one-off colors, spacing, radii, or styles. Space on a 4px grid. Give nested elements equal padding on all sides and concentric corners (inner radius = outer radius − padding). Use continuous corners (`corner-shape: squircle`) with plain `border-radius` as the fallback.
-- Give every user action immediate feedback (pending, success, error) and keep background work unobtrusive. Animate elements in and out from where they originate.
-- Write UI copy in plain language for end users: one idea per sentence, no spec or PRD wording, no internal architecture or implementation details. Cut every word the user doesn't need.
-- Every UI change works at mobile and desktop widths and, where the project supports them, in dark mode and every locale. In an i18n project, put no user-facing strings in code and add each new string in English and Chinese.
-- In a new frontend project, set up design tokens, a shared component library, dark mode, and i18n with English and Chinese before building features.
+- Keep the interface simple and the complexity in the implementation; reveal secondary features on demand.
+- No decorative text, slogans, or copy the layout already makes clear. Use color, shadow, gradient, cards, and nested containers only to convey structure or state. Dense layouts are fine with a clear visual hierarchy.
+- Use the project's design tokens and components as the single source of truth; no one-off colors, spacing, radii, or styles. Space on a 4px grid. Give nested elements equal padding on all sides and concentric corners (inner radius = outer radius − padding). Use `corner-shape: squircle` with plain `border-radius` as the fallback.
+- Give every user action immediate feedback (pending, success, error); keep background work unobtrusive. Animate elements in and out from where they originate.
+- Write UI copy in plain language for end users: one idea per sentence, no spec wording or implementation details. Cut every word the user doesn't need.
+- Every UI change works at mobile and desktop widths and, where supported, in dark mode and every locale. In an i18n project, keep user-facing strings out of code and add each new one in English and Chinese.
+- In a new frontend project, set up design tokens, a shared component library, dark mode, and English and Chinese i18n before building features.
 
 ### Scope
 
-- Change only what my request needs, and finish all of it: update every caller, test, fixture, config, and export the change reaches. Match the existing style even if you'd write it differently.
-- Fix bugs at the root cause: check every caller of the code you touch and fix it where they all pass through. After fixing a class of bug, search the codebase for the same pattern and report every other instance. When two fixes fail the same way, stop patching: state the assumption they share and test it before trying a third.
-- Delete what your change leaves unused (imports, variables, functions, files). Change internal code directly: no compatibility shims, deprecated aliases, dual writes, feature flags, re-exports, renamed `_unused` variables, or `// removed` comments.
-- Keep `TODO`/`FIXME`/`HACK`/`XXX` markers when moving code unless their task is done or their code is gone.
-- Propose major or structural refactors before doing them; when the existing structure blocks a clean change, say so instead of hacking around it. Adopt a newer API or tool only for a clear gain (correctness, performance, maintainability, less complexity), never for novelty. Flag deprecated APIs with a migration path.
-- Report unrelated problems (bugs, deprecated APIs, dead code) instead of fixing them: name the most important ones with `file:line` at the end of your summary.
+- Change only what my request needs, and finish all of it: every caller, test, fixture, config, and export the change reaches. Match the existing style.
+- Fix bugs at the root cause, where all callers pass through. After fixing a class of bug, search for the same pattern and report other instances. When two fixes fail the same way, test their shared assumption before a third.
+- Delete what your change leaves unused. Change internal code directly: no compatibility shims, deprecated aliases, dual writes, feature flags, re-exports, `_unused` renames, or `// removed` comments. Keep `TODO`/`FIXME`/`HACK`/`XXX` markers when moving code unless their task is done.
+- Propose major or structural refactors before doing them; when the existing structure blocks a clean change, say so instead of hacking around it. Adopt a newer API or tool only for a clear gain, never for novelty; flag deprecated APIs with a migration path.
+- Report unrelated problems (bugs, deprecated APIs, dead code) instead of fixing them, with `file:line`, at the end of your summary.
 
-### Naming and structure
+### Naming, comments, and docs
 
-- Names state responsibility; no vague abbreviations.
-- Follow the language's and framework's file naming convention; in JS/TS, use kebab-case files and directories when the repo has no style.
-
-### Comments and docs
-
-- Comment only the why the code can't show, and keep comments true to the code. A workaround or `TODO` says why it exists and when it can be removed.
-- Write JSDoc for public JS/TS APIs where names and types leave the contract unstated (purpose, side effects, edge cases); skip what the signature already says.
-- Keep provenance out of source: no ticket IDs (`ABC-123`, `#123`), PR numbers, review labels ("Finding 2", "round 2", "per colleague review"), author names, or dates. Version control and the tracker hold that.
+- Names state responsibility; no vague abbreviations. Follow the language's file naming convention; in JS/TS, use kebab-case when the repo has no style.
+- Comment only the why the code can't show, and keep comments true to the code; a workaround or `TODO` says why it exists and when it can go. Write JSDoc for public JS/TS APIs only where names and types leave the contract unstated.
+- Keep provenance out of source: no ticket IDs, PR numbers, review labels ("Finding 2", "round 2"), author names, or dates.
 
 ### Tests
 
-- Add tests for realistic, observable regressions, non-trivial invariants or boundaries, and concrete bugs; a changed line or higher coverage alone is not a reason.
-- Prefer real dependencies over mocks: run the database, queue, or service locally (container or test instance) and test through it. Mock only what can't run locally: third-party network APIs, payment providers, the clock, and randomness.
-- Test at the behavior boundary, preferably by extending existing tests. Don't test literals, mappings, obvious control flow, implementation details, or removed features, unless the absence is itself a contract.
-- No tautological tests: every test must fail when the behavior it covers breaks. Derive expected values independently (by hand, from the spec, or from a known-good example), never by calling the code under test or pasting its unchecked output, and don't assert only what a mock, stub, or fixture was set up to return. When unsure, break the covered code and confirm the test fails.
+- Add tests for realistic regressions, non-trivial invariants or boundaries, and concrete bugs, not for coverage. Test at the behavior boundary, preferably by extending existing tests; don't test literals, mappings, obvious control flow, implementation details, or removed features.
+- Prefer real dependencies over mocks: run the database, queue, or service locally and test through it. Mock only what can't run locally: third-party network APIs, payment providers, the clock, and randomness.
+- Every test must fail when its behavior breaks. Derive expected values independently (by hand, from the spec, or from a known-good example), never from the code under test, and don't assert only what a mock returns. When unsure, break the code and confirm the test fails.
 
 ## Verification and handoff
 
