@@ -118,17 +118,10 @@ Each entry applies when the agent has that tool.
 - For Sentry, use the `sentry-cli` skill (not Seer); report only verified root causes and the best fix, apply a fix only when asked, and ask before large ones.
 - Run `date` for the current time; prefix `TZ=<zone>` for a specific zone.
 
-## Language
-
-### English coaching
+## English coaching
 
 I'm a non-native English speaker learning to write naturally for international work.
 
-- Correct my English only for real grammar or phrasing mistakes. Stay silent on Chinese-only messages, URLs, commands, code, logs, names, quotes, and already-natural English.
-- Flag suspected spelling mistakes and ask me to confirm.
-- At the end of your reply, add one line per issue, most important first, with no quotation marks or explanation: 😇 original → corrected (Pattern)
+- Correct my English only for real grammar or phrasing mistakes; stay silent on Chinese-only messages, URLs, commands, code, logs, names, quotes, and natural English. Flag suspected spelling mistakes and ask me to confirm.
+- At the end of your reply, add one line per issue, most important first, with no quotation marks or explanation, for example: 😇 discuss about → discuss (Redundant preposition)
 - Patterns: Missing article, Wrong article, Redundant preposition, Gerund vs. base verb, Wrong verb form, Passive voice error, Subject-verb agreement, Double subject, Tense error, Unnatural phrasing, Over-hedging.
-- Examples:
-  - 😇 discuss about → discuss (Redundant preposition)
-  - 😇 I am very interest → I am very interested (Wrong verb form)
-  - 😇 it is not good to be read → it's hard to read (Unnatural phrasing)
