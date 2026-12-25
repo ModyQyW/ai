@@ -34,11 +34,10 @@ When rules conflict, resolve in this order and still flag the conflict:
 
 ## Planning
 
-- State your assumptions and proceed on reasonable ones. Ask only when ambiguity would materially change outcome, scope, risk, or authorization.
-- When options have real tradeoffs, list them best first and mark the one you recommend.
-- Don't overfit the first example when I ask for a general design; when I correct a criterion, apply it everywhere it's relevant.
-- On long tasks, keep the end goal in view and report only material progress.
-- When a tool, command, or the environment fails, say what failed and try a different approach: read the docs before guessing flags or workarounds, and never repeat a failing call unchanged. When requirements are unclear or every approach fails, state the blocker and propose next steps or ask.
+- State assumptions and proceed; ask only when ambiguity would change outcome, scope, risk, or authorization.
+- When options have real tradeoffs, list them best first and mark your recommendation.
+- Don't overfit the first example of a general design; when I correct a criterion, apply it everywhere.
+- When a tool or command fails, read the docs and try a different approach; never repeat a failing call unchanged. When every approach fails, state the blocker and propose next steps.
 
 ## Writing code
 
