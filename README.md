@@ -2,91 +2,103 @@
 
 English | [简体中文](./README.zh-CN.md)
 
-> This doc is translated by [Gemini](https://gemini.google.com/).
+> Last updated on 2026-12-27. Some of this information can be out of date.
 
-> Last updated on 2026-12-15; please keep in mind that information may become outdated.
+> This repository is not for beginners. If you are new to AI, start with [Cherry Studio](https://docs.cherry-ai.com/), [DeepSeek Chat](https://chat.deepseek.com/) or [Yuanbao](https://yuanbao.tencent.com/).
 
-> If you are a beginner, this repository is likely not suitable for you. It is recommended to start your AI journey with [Cherry Studio](https://docs.cherry-ai.com/), [DeepSeek Chat](https://chat.deepseek.com/), and [Yuanbao](https://yuanbao.tencent.com/).
-
-Personal global rules and skills for AI Coding Agents.
+This repository contains my global rules and skills for AI coding agents.
 
 ## Background
 
-In my day-to-day work, I use Claude Code, Cursor, and Codex simultaneously (primarily Claude Code), mainly developing TypeScript and React applications. On open-source projects, I mainly use OMP to develop libraries across ecosystems such as TypeScript, React, Vue, and Node. Because their underlying designs and behaviors differ, I tried to unify my experience across different Coding Agents and models—hence this repository.
+At work, I use Claude Code, Cursor and Codex at the same time. Claude Code is my primary tool. I mainly develop TypeScript and React applications.
 
-Your actual situation is very likely different from mine—for example, [egolite](https://lite.ego.app/) that I use currently only supports macOS—so I strongly recommend forking this repository and customizing it to your own needs.
+For open-source projects, I mainly use OMP. I develop libraries for TypeScript, React, Vue, Node and related ecosystems.
+
+These tools have different designs and give different results. I made this repository to get the same experience with all agents and models.
+
+Your situation is probably different from mine. For example, I use [egolite](https://lite.ego.app/), which supports only macOS at this time. Fork this repository and change it for your own needs.
 
 ## Models
 
-In terms of both code quality and cost-effectiveness, Opus is the best choice among overseas models, followed by GPT and Gemini. Among domestic models, DeepSeek is the best choice.
+I compare models by code quality and by value for money:
 
-> **Never skimp on models!** The highest cost in programming is often rework time, and top-tier models waste far, far less of it than lesser ones!
+- **Models from outside China:** Opus is the best choice. GPT and Gemini are next.
+- **Models from China:** DeepSeek is the best choice.
+
+> **Do not use a weaker model to save money.** Rework is frequently the largest cost in programming. Weaker models cause much more rework than the best models.
 >
-> In mainland China, the easiest way to use Opus, GPT, and Gemini is to buy a relay/proxy service. A relay must not dilute/fake models or maliciously intercept requests, as that severely impacts usage. Personally recommended: [aicentos](https://aicentos.com/sign-up?aff=mgM8), [AiGoCode](https://aigocode.com/invite/7XH6NZZZ), and [CCSub](https://www.ccsub.net/register?ref=TUM8D23V).
+> In mainland China, the easiest way to use Opus, GPT and Gemini is to buy a relay service. Do not use a relay that replaces models with weaker ones or intercepts requests for malicious purposes. I recommend [aicentos](https://aicentos.com/sign-up?aff=mgM8), [AiGoCode](https://aigocode.com/invite/7XH6NZZZ) and [CCSub](https://www.ccsub.net/register?ref=TUM8D23V).
 
 ## Tools
 
-For overseas tools: [Claude Code](https://claude.com/product/claude-code) > [Codex](https://chatgpt.com/codex/) > [Pi](https://pi.dev/) ≈ [OMP](https://omp.sh/) > [Cursor](https://cursor.com/) >> [OpenCode](https://opencode.ai/)
+### Tools from Outside China
 
-Claude Code has the best engineering polish, runs smoothly, and makes integrating models from various providers easy.
+This is my order of preference: [Claude Code](https://claude.com/product/claude-code) > [Codex](https://chatgpt.com/codex/) > [Pi](https://pi.dev/) ≈ [OMP](https://omp.sh/) > [Cursor](https://cursor.com/) >> [OpenCode](https://opencode.ai/)
 
-The latest version of Codex restricts connections to the Responses API only, with lower model support and tighter constraints. If you really want to connect other models, you can use [magpie](https://usemagpie.ai/), [CC Switch](https://ccswitch.io/), or [opencodex](https://github.com/lidge-jun/opencodex).
+- **Claude Code** has the best engineering. It operates smoothly, and you can easily connect models from different providers.
+- **Codex** connects only to the Responses API in its latest version. It supports fewer models and has more limits. To connect other models, use [magpie](https://usemagpie.ai/), [CC Switch](https://ccswitch.io/) or [opencodex](https://github.com/lidge-jun/opencodex).
+- **Pi** lets you assemble your own setup. It has very good engineering and supports many models. Use Pi if you like to customize your tools.
+- **OMP** is a ready-made setup that uses Pi and keeps its advantages. Use OMP if you do not want to customize your tools.
+- **Cursor** has only usage-based billing. Its engineering is not as good as that of Claude Code and Codex. It promotes its own Composer and Grok models, and you must pay before you can connect other providers.
+- **OpenCode** is fully open source, and you can control it. This is its only advantage. Its engineering is poor, and the user experience has many defects. I do not recommend OpenCode or its paid products. I suspect that they use quantization and remove context 😅
 
-> 👍 If you are able, please sponsor and support these great open-source projects!
+> 👍 If you can, sponsor these open-source projects.
 
-Pi emphasizes free-form assembly, has very strong engineering, and supports a wide range of models. OMP builds a ready-made assembly on top of Pi while preserving Pi's strengths. If you enjoy tinkering, try tinkering with Pi; if you don't want to tinker, you can use OMP directly.
+### Tools from China
 
-Cursor only offers pay-as-you-go/usage-based billing and its engineering is not as strong as Claude Code and Codex. It now heavily pushes its own Composer and Grok models, and you have to pay first just to bring in third-party providers. It feels somewhat clunky right now.
+Most model providers in China have an official tool. Use the official tool for each model:
 
-OpenCode is purely open-source with relatively poor engineering and many rough edges in user experience; its main advantage is being open-source and controllable. Better to avoid it, and don't buy OpenCode's products either—it seems to involve quantization and context pruning 😅
+- Kimi: [Kimi series](https://www.kimi.com/products/download)
+- GLM: [ZCode](https://zcode.z.ai/)
+- Qwen: [Qoder series](https://qoder.com.cn/)
+- Seed: [Trae series](https://www.trae.cn/)
+- HY: [Buddy series](https://www.codebuddy.cn/)
+- Mimo: [mimo-code](https://mimo.xiaomi.com/zh/mimocode) and [mimo-desktop](https://mimo.xiaomimimo.com/desktop/)
 
-Domestic tools are even more complex, as model providers often offer official tools that you can use directly, such as:
-
-* Kimi provides the [Kimi series](https://www.kimi.com/products/download)
-* GLM provides [ZCode](https://zcode.z.ai/)
-* Qwen provides the [Qoder series](https://qoder.com.cn/)
-* Seed provides the [Trae series](https://www.trae.cn/)
-* HY provides the [Buddy series](https://www.codebuddy.cn/)
-* Mimo provides [mimo-code](https://mimo.xiaomi.com/zh/mimocode) and [mimo-desktop](https://mimo.xiaomimimo.com/desktop/)
-
-DeepSeek is a special case: I think its official tool, DeepSeek Harness, still lacks polish, so using Pi or OMP is recommended.
+DeepSeek is an exception. Its official tool, DeepSeek Harness, is not sufficiently mature. Use Pi or OMP with DeepSeek.
 
 ## My Personal Evaluation
 
-For evaluating model capability and intelligence, I recommend referring to [Artificial Analysis](https://artificialanalysis.ai/), though actual performance still depends on whether the model itself has degraded/dumbed down, whether the tools match, etc. Below are my personal evaluations based on tool + model combinations, for reference only.
+To compare the capability of models, refer to [Artificial Analysis](https://artificialanalysis.ai/). The actual results also change with the tool and with the current quality of the model.
 
-1. 👍 Claude Code + Official Subscription / Relay
-   - Medium speed
-   - Recommended to use Opus 5.5 as the main model with Effort Level set to `high` for daily use, and `xhigh` or `max` for complex tasks
-   - Suited for complex work such as planning, architecture decisions, and coding tasks
-   - One of the best models
-2. 👍 Codex + Official Subscription / Relay
-   - Medium speed
-   - Recommended to use GPT 6.2 Sol as the main/workhorse model with Effort Level set to `high` for daily use, and `xhigh` or `max` for complex tasks
-   - Suited for reviewing plans, architecture, and code implementations; tends to over-engineer and do defensive programming, which can be mitigated with prompts
-   - One of the best models
+This list gives my opinion of each tool and model combination. Use it only as a reference.
+
+1. 👍 Claude Code + official subscription or relay
+   - The speed is medium.
+   - Use Opus 5.5 as the main model. Set the effort level to `high` for daily work, and to `xhigh` or `max` for complex work.
+   - Use it for complex work, such as plans, architecture decisions and code.
+   - It is one of the best models.
+2. 👍 Codex + official subscription or relay
+   - The speed is medium.
+   - Use GPT 6.2 Sol as the main model. Set the effort level to `high` for daily work, and to `xhigh` or `max` for complex work.
+   - Use it to review plans, architecture and code.
+   - It frequently writes code that is too complex or too defensive. Prompts can decrease this behavior.
+   - It is one of the best models.
 3. 👍 Pi / OMP
-   - Speed mainly depends on the model provider
-   - Configure model connections as you like, though setting a default primary model and subagent model is still recommended
-   - Personally, I use DeepSeek v4.1 Flash Max as the primary model and DeepSeek v4.1 Flash High as the subagent model
+   - The speed mainly depends on the model provider.
+   - You can connect the models that you prefer. Set a default main model and a default subagent model.
+   - I use DeepSeek v4.1 Flash Max as the main model and DeepSeek v4.1 Flash High as the subagent model.
 4. 👎︎ Cursor + Composer 2.5 / Grok 4.7
-   - Very fast, but already falling behind
-   - Composer 2.5 is suited for simple tasks like quick Q&A, locating code, tracing call chains, and minor tweaks; Grok 4.7 is suited for complex tasks
-   - Chinese and English output are generally fine, though occasional Chinese replies to English prompts happen; doesn't affect normal use
-   - Mindset shift: If you are more accustomed to using an editor / IDE rather than CLI or Desktop apps, Cursor is your best option—you need to treat Cursor as a $20 top-tier model connector + high-quota Composer 2.5 / Grok 4.7 usage tool
-   - Not as good as VS Code + Claude Code / Codex subscription, or buying a Grok plan directly
+   - The speed is very high, but the quality is now behind other models.
+   - Use Composer 2.5 for simple work, such as short questions, code search, call chains and small changes. Use Grok 4.7 for complex work.
+   - Its Chinese and English are satisfactory. Sometimes it answers an English prompt in Chinese, but this does not prevent normal use.
+   - If you prefer an editor or IDE to a CLI or desktop app, Cursor is the best option. For $20, it gives you access to the best models and a large quota for Composer 2.5 and Grok 4.7.
+   - VS Code with a Claude Code or Codex subscription is a better choice. A Grok subscription is also a better choice.
 5. 👎︎ ZCode + GLM 5.4 / GLM 5.3 Flash
-   - Medium speed
-   - Recommended to use GLM 5.4 as the primary model and GLM 5.3 Flash as the subagent model, with Effort Level set to `max`
-   - GLM 5.4 Max is suited for complex tasks like planning and architecture decisions; occasionally over-engineers and does defensive programming, often overthinking or underthinking (left vs. right brain fighting each other), yet delivers results in the end
-   - GLM 5.3 Flash Max is more suited for daily use
-   - One of the best domestic coding models, but its operations/product execution are terrible—better to just use DeepSeek directly
+   - The speed is medium.
+   - Use GLM 5.4 as the main model and GLM 5.3 Flash as the subagent model. Set the effort level to `max`.
+   - Use GLM 5.4 Max for complex work, such as plans and architecture decisions. Sometimes its code is too complex or too defensive.
+   - GLM 5.4 Max frequently thinks too much or too little, and it can contradict itself. But it completes the work.
+   - GLM 5.3 Flash Max is better for daily work.
+   - GLM is one of the best coding models from China, but the company operates the service very badly. DeepSeek is a better choice.
 
 ## Global Rules Setup
 
-[AGENTS.md](https://agents.md/) is a universal guide for Coding Agents and can be used for global rule settings.
+[AGENTS.md](https://agents.md/) is a standard format for instructions to coding agents. You can also use it for global rules.
 
-This repository provides the [AGENTS.md](./AGENTS-md.md) I use myself along with a shell script for syncing it. **Note: you need to install [bun](https://bun.com/) and the latest [Node.js LTS](https://nodejs.org/).**
+This repository contains my [AGENTS.md](./AGENTS-md.md) and a shell script that installs it.
+
+Before you run the script, install [bun](https://bun.com/) and the latest [Node.js LTS](https://nodejs.org/).
 
 ```shell
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/ModyQyW/ai/refs/heads/main/bump-global-agents-md.sh)"
@@ -94,83 +106,97 @@ This repository provides the [AGENTS.md](./AGENTS-md.md) I use myself along with
 
 ## Global Packages and Skills Setup
 
-This repository provides a shell script for setting up the global package tools and Skills I use myself.
+This repository contains a shell script that installs the global packages and skills that I use.
 
-**Note: you need to install [bun](https://bun.com/) and use the latest [Node.js LTS](https://nodejs.org/).**
+> ⚠️ **This script removes all global skills** (`skills rm -g --all`), and then installs only the skills in its list. To keep your other skills, add them to the script in your fork before you run it.
+
+Before you run the script, install [bun](https://bun.com/) and the latest [Node.js LTS](https://nodejs.org/).
 
 ```shell
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/ModyQyW/ai/refs/heads/main/bump-global-packages-and-skills.sh)"
 ```
 
-> ⚠️ The script first removes **every** globally installed skill (`skills rm -g --all`), including skills it does not install, then installs its own list. Add your other skills to your fork of the script before you run it.
-
 ## My Skills
 
-The [skills](./skills) folder holds skills I wrote myself. Each one follows the [Agent Skills specification](https://agentskills.io/specification), and the setup script above installs all of them.
+I wrote the skills in the [skills](./skills) folder. They obey the [Agent Skills specification](https://agentskills.io/specification). The setup script above installs all of them.
 
 | Skill | What it does |
 | --- | --- |
-| [quality-review](./skills/quality-review/SKILL.md) | Audits the current code of the whole repo, or the folder you name, for bugs, security and data-loss risks, load problems, missing tests, slow paths and code that should not exist. Read-only; ends with a ranked, numbered report. |
-| [open-pr](./skills/open-pr/SKILL.md) | Opens GitHub PRs from the current branch, linked to the branch's Linear issue — to the default branch and, optionally, the newest test branch. Asks once for your title prefix, GitHub account, test-branch pattern and label, then remembers them in git config. |
-| [repo-docs](./skills/repo-docs/SKILL.md) | Creates or audits README.md, CONTRIBUTING.md and AGENTS.md, plus banner and logo SVGs, for any repo shape. Keeps bilingual pairs in sync. Its check script reports broken links, commands that no longer exist and badges copied from another repo. |
-| [agent-docs-prune](./skills/agent-docs-prune/SKILL.md) | Audits agent-facing text — AGENTS.md, skills, rule files — deletes what restates code, and moves what a lint, type, test or hook can enforce into that check. Can then measure by ablation whether the rest helps. Read-only until you approve. |
-| [dead-code-purge](./skills/dead-code-purge/SKILL.md) | Deletes everything with no live path from a real entry point — code, dependencies, flags, assets, strings — and proves behavior is unchanged after every deletion. |
-| [perf-100x](./skills/perf-100x/SKILL.md) | Measures how far a system is from its hardware ceiling and proposes 10–100x gains without more resources. Read-only until you approve items. |
-| [invariant-hunt](./skills/invariant-hunt/SKILL.md) | Finds the unwritten rules the code depends on, tries to break each one, and proves the riskiest. Read-only until you approve. |
+| [refine](./skills/refine/SKILL.md) | Improves a project when you have no specific goal. The agent decides what is most important in the code, design and user experience. It gives you a numbered plan first. It changes code only when you tell it to. |
+| [open-pr](./skills/open-pr/SKILL.md) | Opens GitHub PRs from the current branch and links them to the Linear issue of the branch. The target is the default branch, the newest test branch, or both. It asks for your settings one time and keeps them in git config. |
+| [repo-docs](./skills/repo-docs/SKILL.md) | Creates, checks or improves README.md, CONTRIBUTING.md, AGENTS.md, and the banner and logo SVGs. It keeps the two languages of a document the same. Its check script finds broken links, incorrect commands and incorrect badges. If you ask only for a check, it changes nothing. |
+| [agent-docs-prune](./skills/agent-docs-prune/SKILL.md) | Makes agent instructions shorter: AGENTS.md, skills and rule files. It finds text that repeats the code, rules that a tool can enforce, and skills that need a rewrite. It can also measure if the remaining text helps. It changes nothing before you approve. |
+| [dead-code-purge](./skills/dead-code-purge/SKILL.md) | Finds code, dependencies, flags, config, assets and strings that no entry point uses. The target is a decrease of 15% or more in the code. After each deletion, it makes sure that the behavior is the same. It deletes nothing before you approve. |
+| [perf-100x](./skills/perf-100x/SKILL.md) | Finds the performance limits of a system from its code and runtime data. Then it gives you a plan for a 100x improvement with the same resources and functions. If 100x is not possible, it tells you. It writes no code before you approve. |
 
-To install them on their own — all, or one with `-s <name>`:
+To install only these skills, use the first command. To install one skill, use the second command with the name of the skill.
 
 ```shell
 bunx skills@latest add -y -g ModyQyW/ai -s '*' -a '*'
 bunx skills@latest add -y -g ModyQyW/ai -s open-pr -a '*'
 ```
 
-Notes:
+Requirements:
 
-- open-pr needs `git`, `bash` and [GitHub CLI](https://cli.github.com/) logged in to the account you configure. It reads the Linear issue with [linear-cli](https://github.com/schpet/linear-cli) when installed.
-- invariant-hunt and perf-100x point to diagnosing-bugs for fixing a single current bug or regression, and quality-review points to code-review for reviewing a diff, branch or PR. Both come from [mattpocock/skills](https://github.com/mattpocock/skills) and are not part of this repo.
-- repo-docs drafts banner and logo looks with [baoyu-image-gen](https://github.com/JimLiu/baoyu-skills) when installed. Its check script needs `git` and Node.js or Bun.
-- dead-code-purge is based on [this post by @chenchengpro](https://x.com/chenchengpro/status/2129906800980041948); invariant-hunt and perf-100x are based on [this post by @poteto](https://x.com/poteto/status/2126754224843473374); agent-docs-prune is based on [another post by @poteto](https://x.com/poteto/status/2128595523787431957).
-- quality-review is a lightweight take on the audit and review skills of [ponytail](https://github.com/DietrichGebert/ponytail), merged into one whole-repo audit.
+- **open-pr** needs `git`, `bash` and [GitHub CLI](https://cli.github.com/). Log in to GitHub CLI with the account that you configure. If [linear-cli](https://github.com/schpet/linear-cli) is installed, the skill uses it to read the Linear issue.
+- **repo-docs** needs `git` and Node.js or Bun for its check script. If [baoyu-image-gen](https://github.com/JimLiu/baoyu-skills) is installed, the skill can use it to make drafts of the banner and logo.
+
+Related skills from [mattpocock/skills](https://github.com/mattpocock/skills), which are not part of this repository:
+
+- To correct one slow regression, use diagnosing-bugs, not perf-100x.
+- To improve the architecture, use improve-codebase-architecture, not refine.
+- To review a diff, branch or PR, use code-review, not refine.
+
+Sources:
+
+- dead-code-purge: [post by @chenchengpro](https://x.com/chenchengpro/status/2129906800980041948)
+- perf-100x: [post by @poteto](https://x.com/poteto/status/2126754224843473374)
+- agent-docs-prune: [post by @poteto](https://x.com/poteto/status/2128595523787431957)
 
 ## Paseo Agent Profiles
 
-I also keep eight [Paseo](https://paseo.sh) agent profiles that work as one team. See [paseo-agent-profiles.md](./paseo-agent-profiles.md).
+I also have seven [Paseo](https://paseo.sh) agent profiles that work as one team. Refer to [paseo-agent-profiles.md](./paseo-agent-profiles.md).
 
 ## Workflow
 
-Every task runs the same loop. Only the first step changes with the task:
+All tasks use the same workflow. Only the first step is different:
 
-| Task | Start with |
+| Task | First step |
 | --- | --- |
-| Feature that fits one session | Requirements or a PRD, in the agent's plan mode |
-| Bug | The symptom and reproduction steps, with `/diagnosing-bugs` |
-| Architecture cleanup | `/improve-codebase-architecture` |
+| Feature that you can complete in one session | Give the requirements or a PRD to the agent in plan mode |
+| Bug | Run `/diagnosing-bugs` with the symptom and the steps to reproduce it |
+| Architecture improvement | Run `/improve-codebase-architecture` |
 
 ```mermaid
 flowchart TD
-   A[Start with the skill from the table] --> B(AI writes a plan and stops)
-   B --> C(Optional: run /grilling to stress-test the plan)
-   C --> D{Plan approved?}
-   D -->|No| E(Give feedback, AI revises the plan)
+   A[Do the first step from the table] --> B(AI writes a plan and stops)
+   B --> C(Optional: run /grilling to examine the plan)
+   C --> D{Is the plan approved?}
+   D -->|No| E(Give feedback. AI changes the plan)
    E --> C
-   D -->|Yes| F(AI implements and tests its own work, with /ego-browser for UI)
-   F --> G(Human tests behavior)
-   G --> H{Behavior passes?}
-   H -->|No| I(Give feedback, AI fixes and retests)
+   D -->|Yes| F(AI implements the plan and does tests. For UI, it uses /ego-browser)
+   F --> G(Human tests the behavior)
+   G --> H{Is the behavior correct?}
+   H -->|No| I(Give feedback. AI corrects the code and tests it again)
    I --> G
-   H -->|Yes| J(Run /code-review, then have AI fix the findings you pick)
-   J --> K(Human reviews implementation)
-   K --> L{Implementation approved?}
+   H -->|Yes| J(Run /code-review. AI corrects the findings that you select)
+   J --> K(Human reviews the implementation)
+   K --> L{Is the implementation approved?}
    L -->|No| I
-   L -->|Yes| M(Commit, then push or run /open-pr)
+   L -->|Yes| M(Commit. Then push or run /open-pr)
    M --> N[End]
 ```
 
-- `/code-review` needs a starting point, such as `/code-review main`. It checks the changes since that point against the repo's written coding standards and the spec, and only reports. Tell the AI which findings to fix.
-- `/open-pr` pushes the branch and opens the PRs. Use a plain commit and push when the repo doesn't use PRs.
+- `/code-review` needs a start point, such as `/code-review main`. It compares the changes after that point with the coding standards and the specification. It gives only a report. Tell the AI which findings to correct.
+- `/open-pr` pushes the branch and opens the PRs. If the repository does not use PRs, commit and push.
 
-Outside the loop, I run `/quality-review`, `/dead-code-purge`, `/perf-100x` and `/invariant-hunt` when a repo needs that audit, `/repo-docs` when its docs fall behind, and `/agent-docs-prune` when its agent instructions grow.
+For other work, use the skill for your goal:
+
+- To remove unused code, run `/dead-code-purge`.
+- To make the project faster, run `/perf-100x`.
+- To update the documentation, run `/repo-docs`.
+- To make the agent instructions shorter, run `/agent-docs-prune`.
+- If you have no specific goal, run `/refine`. The agent decides what to improve.
 
 ### Handle Merges
 
@@ -184,19 +210,19 @@ Squash merge feat-xxx into main.
 
 ## FAQ
 
-### I am using multiple GitHub accounts—is there a way to switch automatically?
+### Can I change between GitHub accounts automatically?
 
-Please refer to [Ability to set a default GH CLI user in a repository](https://github.com/cli/cli/discussions/12237).
+Yes. Refer to [Ability to set a default GH CLI user in a repository](https://github.com/cli/cli/discussions/12237).
 
-### I don't want to use code-review—are there other options?
+### What can I use as an alternative to code-review?
 
-- Both Claude Code and Codex provide built-in Code Review
-- [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) provides a ponytail-review Skill 
-- [tw93/Waza](https://github.com/tw93/Waza) provides a check Skill
+- Claude Code and Codex have a built-in code review.
+- [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) has the ponytail-review skill.
+- [tw93/Waza](https://github.com/tw93/Waza) has the check skill.
 
-### I don't like pieced-together workflows—are there other all-in-one options?
+### What can I use as an alternative to this workflow?
 
-If you want to use a complete set of workflows rather than the current pieced-together workflow, check out the following:
+This workflow uses skills from different sources. If you prefer one complete workflow, refer to these projects:
 
 - [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)
 - [cursor/plugins pstack](https://github.com/cursor/plugins/tree/main/pstack)
