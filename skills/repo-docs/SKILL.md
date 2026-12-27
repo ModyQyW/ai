@@ -1,96 +1,51 @@
 ---
 name: repo-docs
-description: Create or audit a repo's README.md, CONTRIBUTING.md and AGENTS.md, plus banner and logo SVGs, with every fact traced to a file and bilingual pairs kept in sync. Use to write, check or improve these docs, 写 README, 写 AGENTS.md, or /repo-docs. Not for API references, changelogs or design docs; to slim agent instructions, use agent-docs-prune.
+description: Use when the user seeks to create, check or improve a repo's README, CONTRIBUTING or AGENTS.md, or its banner and logo, including getting a repo ready to publish or easier for newcomers to use and contribute to. For slimming down agent instructions, use agent-docs-prune.
 compatibility: The check script needs git and Node.js or Bun.
 ---
 
-# repo-docs
+Give the repo a README.md, CONTRIBUTING.md and AGENTS.md that its readers can trust: users, contributors and coding agents respectively. Cover all three unless the user names one.
 
-Create or check README.md, CONTRIBUTING.md and AGENTS.md (all three unless the
-user names one; then read only its references), plus `banner.svg` /
-`logo.svg`. Per-file detail and check lists:
+A request to check or audit is read-only: report findings and fix them only when asked. A missing file is a one-line note, not a failure.
 
-- README header block — [references/readme.md](references/readme.md), plus
-  the body reference Step 0 picks
-- CONTRIBUTING — [references/contributing.md](references/contributing.md)
-- AGENTS — [references/agents-md.md](references/agents-md.md)
-- Banner and logo, only when creating them — [references/assets.md](references/assets.md)
-- `uni-helper` org repos, on top — [references/uni-helper.md](references/uni-helper.md)
+## Constraints
 
-## Rules
+- Every fact traces to a file: names, versions and commands to the manifest or pin files, API and option names to source, CI claims to workflows, license to LICENSE. Leave out what has no source and say so.
+- Follow the language of the existing docs, else the user's request. Section headings in the references are shown in Chinese; translate them to match.
+- A bilingual pair (`README.md` + `README.zh-CN.md`, also for CONTRIBUTING and in packages) is one document: same sections, order, commands and badges, each with a switch line near the top (`English | [简体中文](./README.zh-CN.md)`). Start a pair only when asked. AGENTS.md is never paired.
+- Never create, sync or edit CLAUDE.md; report one that has drifted from AGENTS.md.
+- Keep an existing banner and logo unless the user asks to replace them.
 
-- **Every fact traces to a file:** names to the manifest, API to src, license
-  to LICENSE, commands to scripts. No invented options, versions or
-  compatibility tables. Unsourceable → leave the section out and say so.
-- **Language:** follow the repo's existing docs, else the user's request.
-- **Bilingual pairs** (`README.md` + `README.zh-CN.md`, also CONTRIBUTING,
-  also in packages) are one document: same sections, order, commands,
-  versions and badges, each with the switch line near the top
-  (`English | [简体中文](./README.zh-CN.md)`). Start a pair only when asked.
-  AGENTS.md is never paired.
-- **Locations:** CONTRIBUTING.md and AGENTS.md at the root; AGENTS.md also in
-  a workspace member or module whose rules differ enough from root. The
-  nearest AGENTS.md wins; chat instructions override all.
-- **CLAUDE.md:** never generate, sync or edit it. A real file that drifted
-  from AGENTS.md is a handoff note.
+## Repo shape
 
-## Step 0 — Classify
+The shape decides the README. Ask whether anyone would install it from a registry. `private: true` or a workspace file alone settles nothing; look at where the published manifest sits.
 
-Read the root manifest and any workspace file. Published package vs project
-sets the README style; single vs monorepo sets where content lives.
+- **Published package**, single or monorepo: [readme-package.md](references/readme-package.md), plus [readme-registries.md](references/readme-registries.md) for crates.io, PyPI or Go badges.
+- **VSCode extension** (`publisher` and `engines.vscode`): [readme-vscode.md](references/readme-vscode.md).
+- **Anything else**, such as an app, site or service, single or monorepo: [readme-project.md](references/readme-project.md). Packages it publishes follow the package reference.
 
-| Shape | Signature | README | Body reference |
-| --- | --- | --- | --- |
-| Single package | Root manifest is the published package (`name`, `version`, `exports`) | Full doc at root | [readme-package.md](references/readme-package.md) |
-| Package monorepo | Private placeholder root; workspace globs `packages/*` | Thin root pointer; main package README has full usage | [readme-package.md](references/readme-package.md) |
-| VSCode extension | `publisher` + `engines.vscode` | Full doc + marketplace badges | [readme-vscode.md](references/readme-vscode.md) |
-| Project (app / site / service) | Nothing published; root builds and runs something | What it is + how to run it; no registry badges | [readme-project.md](references/readme-project.md) |
-| Project monorepo | Private root; workspace globs `apps/*` (maybe plus `packages/*`) | Whole project, how to run, unit index; each app gets a README; published packages get the package treatment | [readme-project.md](references/readme-project.md) |
+## References
 
-Decisive test: would anyone install it from a registry? No → project.
-`private: true` alone proves nothing, and **a workspace file doesn't mean
-monorepo** — decide by where the published manifest sits (a root package can
-ship `pnpm-workspace.yaml` listing only `playground`).
+Read only those for the files in scope:
 
-Non-npm repos classify by their manifest (`go.mod`, `pyproject.toml`,
-`Cargo.toml`, …), take their badges from
-[readme-registries.md](references/readme-registries.md) and use that
-ecosystem's task runner. CONTRIBUTING and AGENTS rules apply unchanged.
+- [readme.md](references/readme.md): header block shared by every README
+- [contributing.md](references/contributing.md)
+- [agents-md.md](references/agents-md.md)
+- [assets.md](references/assets.md): when creating a banner or logo
+- [uni-helper.md](references/uni-helper.md): overrides for repos in the `uni-helper` org
 
-## Create
+## Evidence
 
-1. Classify.
-2. Assets: keep existing banner/logo. Only if missing or a replacement is
-   asked for, confirm style, content and colors, then generate at the root
-   ([assets.md](references/assets.md)).
-3. Gather facts once: manifest (`name`, `version`, `description`, `license`,
-   `repository`, `funding`, `publisher`, `scripts`, `author`,
-   `maintainers`, `packageManager`, `devEngines`), pin files, LICENSE, src
-   entry (exports, options), `.github/workflows`, docs-site URL, sibling
-   repos, org CODE_OF_CONDUCT, existing docs.
-4. Write each file from its reference.
-5. Run the check script and each file's check list before handing off.
+Run the check script next to this file by its absolute path, with `node` or `bun`:
 
-## Check
+```bash
+node <skill-dir>/scripts/check.mjs <repo-root>
+```
 
-Read-only: report findings, fix only when asked. A missing file is a one-line
-note, not a failure.
+It checks local links and anchors, package-manager commands against `scripts`, badge and asset URLs, bilingual pairs and asset sizes. Confirm each finding before acting on it. It reads npm manifests only, so check other ecosystems' commands by hand.
 
-1. Run `scripts/check.mjs`, which sits next to this file, with `node` or
-   `bun` and the repo root as its argument (a global install usually puts it
-   at `~/.agents/skills/repo-docs/scripts/check.mjs`). It prints
-   `file:line: message` for what a machine can decide: local links and
-   anchors, `<pm> run` commands against `scripts`, badge and asset URLs
-   against this repo and package, bilingual pairs, asset sizes. Its output is
-   claims — confirm each before reporting it. It reads npm manifests only;
-   elsewhere check commands against the task runner by hand.
-2. Run each file's `§ Check` list for what needs reading: versions against
-   pin files, behavior against src, language against the repo's docs.
+Then verify what the script can't: prose, versions, snippets and behavioral claims against their sources, and external links by opening them.
 
-## Handoff
+## Done
 
-- Files written, or findings per file by severity.
-- Omitted sections and why — the user may know a source you couldn't see.
-- Deferred items: jsDelivr URLs awaiting the first push (relative paths
-  meanwhile), assets to generate, a drifted CLAUDE.md.
-- Anything needing the user: funding URL, docs-site URL, asset style.
+The requested files are written with no confirmed script finding left, or the findings are reported by severity with `file:line`. Also report the sections left out and why, jsDelivr URLs waiting for the first push, and anything only the user can supply, such as a funding or docs-site URL.

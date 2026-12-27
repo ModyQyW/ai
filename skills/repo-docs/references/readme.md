@@ -1,8 +1,7 @@
 # README.md
 
-Every README is the header block below plus the body from the reference
-Step 0 picked. Bodies add no second H1, and their headings follow the repo's
-language (Chinese shown).
+Every README is the header block below plus the body from the reference for
+the repo's shape. Bodies add no second H1.
 
 ## Header block
 
@@ -65,25 +64,3 @@ repo owner. Same person → one merged badge (`&` as `%26`):
 
 DeepWiki only for public repos. Sponsor line only with real funding
 (`funding`, `.github/FUNDING.yml`).
-
-## Check
-
-The check script covers badge and asset URLs naming this repo and package,
-`blob/` links on the default branch, the install command, local links and TOC
-anchors, asset sizes, the License and 参与贡献 couplings, and extension
-settings and commands being listed. By hand, most frequent failures first:
-
-1. Row-1 order is License → Stars → version → downloads.
-2. Versions in prose match the manifest `version`.
-3. The license section names the manifest `license`.
-4. External links resolve: docs site, DeepWiki, Marketplace, 关联项目,
-   jsDelivr assets (404 = not on that ref yet).
-5. Snippet imports exist in `exports`/`main`; option names exist in source
-   types.
-6. Monorepo root is thin; every published package has its full README.
-7. Language matches the repo's existing README.
-8. Description agrees with the manifest `description`.
-9. People badges match `author`/`maintainers`, merged when the same person.
-10. Projects: no registry badges; Stars/License dropped when not public / no
-    LICENSE; 快速开始 and 部署 match real scripts and files.
-11. Extensions: defaults in 扩展设置 match `contributes.configuration`.

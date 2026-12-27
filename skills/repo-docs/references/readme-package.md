@@ -12,8 +12,7 @@ npm registry badges for row 1 (other registries:
 
 In order; drop sections that don't apply, never invent content:
 
-- `## 目录` — only for long docs; every anchor must resolve (lowercase,
-  spaces → `-`, punctuation dropped), Chinese headings included.
+- `## 目录` — only for long docs.
 - `## 简介` — 2–3 sentences: what and for whom.
 - `## 平台兼容性` — multi-platform libraries only; a √ needs evidence (docs,
   CI). Dev tools get `## 兼容性`: own versions vs the dependency's ranges.
