@@ -5,9 +5,9 @@ notes: >-
   behavior with a fixed interface and acceptance criteria, or a bug fix with a failing
   test. Works in its own worktree. Not for work that must keep the behavior (use
   Refactorer), and not for review.
-provider: omp
-model: magpie/group/anthropic-claude-opus
-modeId: full
+provider: claude
+model: claude-opus-5-6
+modeId: auto
 thinkingOptionId: high
 ---
 

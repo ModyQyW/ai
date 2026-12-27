@@ -1,12 +1,12 @@
 ---
 name: UI Reviewer
 notes: >-
-  Interaction and copy review by a different model (Gemini) than the author. Use one time
+  Interaction and copy review by a different model (GPT) than the author. Use one time
   for each screen change: on the UI draft before the build, or on the running UI when
   there is no draft. Read-only. Not for code review, architecture, or implementation.
-provider: omp
-model: magpie/group/google-gemini-neon
-modeId: write
+provider: codex
+model: gpt-6.2-sol
+modeId: auto-review
 thinkingOptionId: high
 ---
 

@@ -5,9 +5,9 @@ notes: >-
   change: money, login, permissions, outbound messages, or data writes. It writes and runs
   its own tests from the acceptance criteria. Give it the criteria, the base commit, and
   the test commands. Works in its own worktree. It changes tests only, never product code.
-provider: omp
-model: magpie/group/openai-gpt-sol
-modeId: full
+provider: codex
+model: gpt-6.2-sol
+modeId: auto-review
 thinkingOptionId: high
 ---
 

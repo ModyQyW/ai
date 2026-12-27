@@ -4,11 +4,11 @@ English | [简体中文](./paseo-agent-profiles.zh-CN.md)
 
 [Paseo](https://paseo.sh) runs coding agents through a local daemon. An agent profile is a
 saved set of provider, model, mode, thinking level, and system prompt. This directory holds
-eight profiles that work as one team: a lead agent owns the task, and it starts workers for
+seven profiles that work as one team: a lead agent owns the task, and it starts workers for
 the parts that a second agent does better.
 
 - [Paseo settings](#paseo-settings): where the profiles live and what each field does.
-- [The team](#the-team): the eight profiles and their models.
+- [The team](#the-team): the seven profiles and their models.
 - [The workflow](#the-workflow): how the lead picks a route, delegates, and gets the work examined.
 - [Apply the profiles](#apply-the-profiles): how to write them into Paseo.
 
@@ -18,9 +18,9 @@ Paseo keeps its settings in `~/.paseo/config.json`. The team needs three of them
 
 | Setting | Needed value | What it does |
 | --- | --- | --- |
-| `agents.providers.omp` | A working provider | The provider that runs every profile here (Oh My Pi). `paseo provider ls` shows its status. |
+| `agents.providers` | Working `claude` and `codex` providers | `claude` (Claude Code) runs the Opus profiles. `codex` (Codex CLI) runs the GPT Sol profiles. `paseo provider ls` shows their status. |
 | `daemon.mcp.injectIntoAgents` | `true` | Gives each agent the Paseo tools. Without them the lead cannot start a worker. |
-| `daemon.agentProfiles` | The eight profiles | The list of profiles. The script in this repo writes it. |
+| `daemon.agentProfiles` | The seven profiles | The list of profiles. The script in this repo writes it. |
 
 A profile has these fields:
 
@@ -29,8 +29,8 @@ A profile has these fields:
 | `id` | An opaque ID. Paseo or the script makes it. |
 | `name` | The name in the Paseo app. |
 | `notes` | The "when to use" text. A lead agent reads it to choose a worker. |
-| `provider`, `model` | The provider and one of its model IDs. `paseo provider models omp` lists them. |
-| `modeId` | The permission mode. For `omp`: `full` (no approval), `write` (a file write needs an approval), `ask` (a file write or a command needs an approval). |
+| `provider`, `model` | The provider and one of its model IDs. `paseo provider models claude` and `paseo provider models codex` list them. |
+| `modeId` | The permission mode. The provider sets the allowed values. The profiles here use `auto` for `claude` and `auto-review` for `codex`. In both modes, an automatic reviewer handles the approval requests. |
 | `thinkingOptionId` | The thinking level. The model sets the allowed values, for example `high` or `xhigh`. |
 | `systemPrompt` | The role and the rules. Paseo applies it only when the agent starts. |
 
@@ -42,25 +42,23 @@ profiles with the `list_profiles` tool and copies the fields of one profile into
 
 | Profile | Model | Mode | Work |
 | --- | --- | --- | --- |
-| [Coordinator](paseo-agent-profiles/coordinator.md) | Opus | `full` | The lead. It plans, does small work, delegates, integrates, and verifies. |
-| [Development Engineer](paseo-agent-profiles/development-engineer.md) | Opus | `full` | Builds one block of new or corrected behavior, in frontend or backend code. |
-| [Refactorer](paseo-agent-profiles/refactorer.md) | Opus | `full` | Changes the code and keeps the behavior: refactor, dead code, performance. |
-| [Gemini Architect](paseo-agent-profiles/gemini-architect.md) | Gemini Neon | `write` | Writes an independent plan. |
-| [GPT Architect](paseo-agent-profiles/gpt-architect.md) | GPT Sol | `write` | Writes an independent plan. |
-| [UI Reviewer](paseo-agent-profiles/ui-reviewer.md) | Gemini Neon | `write` | Reviews the interaction and the copy of a screen. |
-| [Code Reviewer](paseo-agent-profiles/code-reviewer.md) | GPT Sol | `write` | Reviews the diff of the local branch. |
-| [QA Engineer](paseo-agent-profiles/qa-engineer.md) | GPT Sol | `full` | Writes and runs its own tests for a high-risk change. |
+| [Coordinator](paseo-agent-profiles/coordinator.md) | Opus | `auto` | The lead. It plans, does small work, delegates, integrates, and verifies. |
+| [Development Engineer](paseo-agent-profiles/development-engineer.md) | Opus | `auto` | Builds one block of new or corrected behavior, in frontend or backend code. |
+| [Refactorer](paseo-agent-profiles/refactorer.md) | Opus | `auto` | Changes the code and keeps the behavior: refactor, dead code, performance. |
+| [Architect](paseo-agent-profiles/architect.md) | GPT Sol | `auto-review` | Writes an independent plan. |
+| [UI Reviewer](paseo-agent-profiles/ui-reviewer.md) | GPT Sol | `auto-review` | Reviews the interaction and the copy of a screen. |
+| [Code Reviewer](paseo-agent-profiles/code-reviewer.md) | GPT Sol | `auto-review` | Reviews the diff of the local branch. |
+| [QA Engineer](paseo-agent-profiles/qa-engineer.md) | GPT Sol | `auto-review` | Writes and runs its own tests for a high-risk change. |
 
-All profiles use `high` thinking. The four profiles in `full` mode write files. The four in
-`write` mode only read, so a file write from one of them stops for an approval.
+All profiles use `high` thinking. Architect, UI Reviewer, and Code Reviewer only read. Their
+prompts set this limit. The `auto-review` mode does not block a file write, so the lead runs
+`git status` before and after each of them.
 
-Three models, three jobs:
+Two models, two jobs:
 
 - **Opus** writes all the code. It is the lead and both builders.
-- **GPT Sol** examines the code that Opus writes: the code review and the independent tests.
-  It also writes one of the two independent plans.
-- **Gemini Neon** gives the second opinion in words: the other independent plan, the
-  interaction, and the copy.
+- **GPT Sol** gives the second opinion. It writes the independent plan, reviews the
+  interaction, the copy, and the code, and runs the independent tests.
 
 A profile exists only when it differs from the others in model, in mode, or in a method that
 does not fit a work order. Frontend and backend work share one profile, because they share a
@@ -106,7 +104,7 @@ Every route uses the same steps.
 flowchart TD
   U["User request"] --> R["Route: the lead picks one"]
   R --> E["Evidence: the lead produces it"]
-  E -->|feature| P["Plan: Gemini Architect and GPT Architect add two plans for a large change, the user approves"]
+  E -->|feature| P["Plan: Architect adds a second plan for a large change, the user approves"]
   P --> B
   E --> B["Build: the lead when the work is small, else Development Engineer or Refactorer in a worktree"]
   B --> V["Verify: the lead reads the diff and produces the proof"]
@@ -143,10 +141,12 @@ data writes.
 
 | Examiner | When | Result |
 | --- | --- | --- |
-| Gemini Architect and GPT Architect | A feature that touches more than one module, a schema, or a public contract | Two independent plans. The lead compares the three plans before the user approves. |
+| Architect | A feature that touches more than one module, a schema, or a public contract | A second plan. The lead compares the two plans before the user approves. |
 | UI Reviewer | Each screen change, one time: the draft before the build, or the running UI when there is no draft | Findings on the interaction and the copy. |
 | QA Engineer | A high-risk change | PASS or FAIL from tests that it wrote itself. |
 | Code Reviewer | Every route, on the local branch before the PR opens. `xhigh` thinking for a high-risk change. | Findings in three levels. |
+
+When the verified change needs more than one examiner, the lead starts them at the same time.
 
 The three levels of the code review:
 
@@ -167,9 +167,9 @@ keys are the Paseo profile fields. The text after the front matter is `systemPro
 name: Code Reviewer
 notes: >-
   The "when to use" text. The lead reads it before it delegates.
-provider: omp
-model: magpie/group/openai-gpt-sol
-modeId: write
+provider: codex
+model: gpt-6.2-sol
+modeId: auto-review
 thinkingOptionId: high
 ---
 
@@ -178,6 +178,7 @@ The system prompt.
 
 The script [bump-paseo-agent-profiles.sh](bump-paseo-agent-profiles.sh) makes
 `daemon.agentProfiles` equal to these files. It needs `jq` and a running Paseo daemon.
+To start the daemon, run `paseo daemon start`.
 
 1. Edit a file in `paseo-agent-profiles`.
 2. Run the script. It prints the fields that change. It does not write.

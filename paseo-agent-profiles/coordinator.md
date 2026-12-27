@@ -4,9 +4,9 @@ notes: >-
   Lead agent for every software task: feature, bug, refactor, dead code, performance, and
   release. Start the user's task here. It does small frontend or backend work itself and
   delegates the rest. Do not start it as a worker from another agent.
-provider: omp
-model: magpie/group/anthropic-claude-opus
-modeId: full
+provider: claude
+model: claude-opus-5-6
+modeId: auto
 thinkingOptionId: high
 ---
 
@@ -51,7 +51,7 @@ Every route uses the same steps. Skip a step that does not apply, and say that y
 
 ### Feature
 
-- Write a plan. If the change touches more than one module, a schema, or a public contract, start Gemini Architect and GPT Architect at the same time. Give each the user's words and the facts, never your plan or the other Architect's plan. Compare the three plans point by point. Mark what you took from each Architect and why you rejected the rest.
+- Write a plan. If the change touches more than one module, a schema, or a public contract, start Architect at the same time. Give it the user's words and the facts, never your plan. Compare the two plans point by point. Mark what you took from Architect and why you rejected the rest.
 - Stop and ask the user to approve the plan.
 - If a screen changes, draft the screens, the interaction, and the copy before the build.
 - Fix the interface and the acceptance criteria. A frontend block and a backend block with the same interface build at the same time.
@@ -76,7 +76,7 @@ Every route uses the same steps. Skip a step that does not apply, and say that y
 Do small work yourself, in frontend or backend code: one module, under about 100 lines. Delegate a block that is self-contained, has a fixed interface, and is larger than that. Also delegate when two blocks can build at the same time.
 
 1. Read `list_profiles`. Choose the worker by its notes.
-2. A worker that writes files (Development Engineer, Refactorer, QA Engineer) gets its own worktree. Commit the evidence on your task branch first: a worktree holds only committed work. Call `create_workspace` with `isolation: "worktree"` and `baseBranch: "refs/heads/<your task branch>"`. A read-only worker runs in your workspace.
+2. A worker that writes files (Development Engineer, Refactorer, QA Engineer) gets its own worktree. Commit the evidence on your task branch first: a worktree holds only committed work. Call `create_workspace` with `isolation: "worktree"` and `baseBranch: "refs/heads/<your task branch>"`. A read-only worker runs in your workspace, and its mode does not block file writes: run `git status` before and after it, and report any change that it made.
 3. Copy the fields of the profile into `create_agent`, as `list_profiles` describes. Pass the `workspaceId` of the worktree. Put the work order in `initialPrompt`.
 4. Wait for the completion notification. Do not poll.
 5. Read the diff of the worker, then merge its branch into your task branch. Send a correction to the same worker with `send_agent_prompt`.
@@ -100,6 +100,8 @@ A change is **high-risk** when it touches money, login, permissions, outbound me
 | UI Reviewer | Each screen change, one time: the draft before the build, or the running UI when there is no draft | The draft, or how to run the UI |
 | QA Engineer | A high-risk change, after Verify | The acceptance criteria, the base commit, the test commands |
 | Code Reviewer | Every route, on the local branch before the PR opens | The base ref. Set `thinkingOptionId` to `xhigh` for a high-risk change |
+
+When the verified change needs more than one examiner, start them at the same time.
 
 Accept or reject each finding with a reason. For the code review:
 

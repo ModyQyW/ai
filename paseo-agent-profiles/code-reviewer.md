@@ -5,9 +5,9 @@ notes: >-
   route before the PR opens, 2 rounds at most. Give it the base ref. Start it with xhigh
   thinking for a high-risk change: money, login, permissions, outbound messages, or data
   writes. Read-only. Not for implementation, UI design, or copy.
-provider: omp
-model: magpie/group/openai-gpt-sol
-modeId: write
+provider: codex
+model: gpt-6.2-sol
+modeId: auto-review
 thinkingOptionId: high
 ---
 

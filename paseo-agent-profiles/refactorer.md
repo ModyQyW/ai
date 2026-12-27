@@ -5,9 +5,9 @@ notes: >-
   restructure, dead code removal, or performance work with a measured target. Proves the
   behavior against the baseline. Works in its own worktree. Not for new behavior, bug
   fixes, or review.
-provider: omp
-model: magpie/group/anthropic-claude-opus
-modeId: full
+provider: claude
+model: claude-opus-5-6
+modeId: auto
 thinkingOptionId: high
 ---
 
